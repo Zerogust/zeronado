@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Installiert Zeronado in einem neuen LXC-Container auf Proxmox VE.
+# Installiert Zeronado in einem neuen LXC-Container auf Proxmox VE oder
+# aktualisiert vorhandene.
 #
 # In der Shell des Proxmox-Servers als root:
 #   bash -c "$(curl -fsSL https://github.com/Zerogust/zeronado/releases/latest/download/installieren.sh)"
@@ -10,7 +11,9 @@
 # Möglich sind CTID, NAME, KERNE, RAM (MB), PLATTE (GB), SPEICHER, BRIDGE, VLAN,
 # IP (dhcp oder Adresse/Maske), GW, DNS und QUELLE.
 #
-# Bestehende Container und Einstellungen des Servers bleiben unberührt.
+# Aktualisieren ohne Menü: AKTUALISIEREN=alle oder AKTUALISIEREN=<Nummer>.
+#
+# Andere Container und die Einstellungen des Servers bleiben unberührt.
 
 # Alles steckt in Funktionen, damit eine halb geladene Datei nichts tut.
 set -Eeuo pipefail
@@ -171,6 +174,61 @@ waehle_speicher() {
   [ "$frei" -ge "$PLATTE" ] || stirb "Auf „$SPEICHER“ sind nur $frei GB frei, nötig sind $PLATTE GB."
 }
 
+# Container, die dieses Skript angelegt hat, erkennbar an der Beschreibung.
+vorhandene() {
+  local f
+  for f in /etc/pve/lxc/*.conf; do
+    [ -r "$f" ] || continue
+    if grep -qx "#$titel" <<<"$(sed '/^\[/q' "$f")"; then f=${f##*/}; echo "${f%.conf}"; fi
+  done
+}
+
+# Fragt, was zu tun ist, und setzt dafür AKTUALISIEREN.
+frage_vorhaben() {
+  local id auswahl=() da
+  da=$(vorhandene)
+  [ -n "$da" ] || return 0
+  for id in $da; do auswahl+=("$id" "Container $id aktualisieren"); done
+  if [ "$(wc -l <<<"$da")" -gt 1 ]; then auswahl+=(alle "Alle aktualisieren"); fi
+  id=$(dialog "Zeronado ist schon da" --menu "Was möchtest du tun?" 16 64 7 "${auswahl[@]}" neu "Noch einen Container anlegen") || stirb "Abgebrochen."
+  if [ "$id" != neu ]; then AKTUALISIEREN=$id; fi
+}
+
+aktualisiere() {
+  local id liste=$1 fehler=0 fertig=0
+  if [ "$liste" = alle ]; then
+    liste=$(vorhandene)
+    [ -n "$liste" ] || stirb "Auf diesem Server gibt es noch keinen Container mit Zeronado."
+  else
+    zahl "$liste" 100 999999999 && [ -e "/etc/pve/lxc/$liste.conf" ] || stirb "Den Container $liste gibt es auf diesem Server nicht."
+  fi
+  lade_programm
+  for id in $liste; do
+    if [ "$(pct status "$id")" != "status: running" ]; then
+      hinweis "Container $id läuft nicht und wird ausgelassen"
+      continue
+    fi
+    pct exec "$id" -- test -x "/usr/local/bin/$programm" || stirb "Im Container $id gibt es kein Zeronado."
+    laeuft "Container $id aktualisieren"
+    CTID=$id
+    pct push "$id" "$ordner/$programm" "/usr/local/bin/$programm.neu" --perms 755 >>"$bericht" 2>&1
+    schreibe_dienste
+    # Den Wechsel samt Sicherung und Rückweg macht das neue Programm selbst.
+    if pct exec "$id" -- "/usr/local/bin/$programm.neu" -daten "/var/lib/$programm" -aktualisieren "/usr/local/bin/$programm.neu" >>"$bericht" 2>&1; then
+      pct exec "$id" -- systemctl enable --now "$programm-update.path" >>"$bericht" 2>&1
+      gut "Container $id: $(tail -n 1 <<<"$(pct exec "$id" -- "/usr/local/bin/$programm" -version)") läuft"
+      fertig=$((fertig + 1))
+    else
+      fehler=1
+      hinweis "Container $id: Das Update hat nicht geklappt"
+      tail -n 4 "$bericht" | sed 's/^/   /'
+    fi
+  done
+  [ "$fehler" = 0 ] || exit 1
+  [ "$fertig" -gt 0 ] || stirb "Es wurde nichts aktualisiert."
+  printf '\n %sFertig.%s Deine Einstellungen sind unverändert.\n\n' "$fett" "$normal"
+}
+
 menue() {
   local weg auswahl=() b
   weg=$(dialog "Installation" --menu "Zeronado kommt in einen eigenen, neuen Container." 12 64 2 \
@@ -275,8 +333,7 @@ lade_programm() {
   gut "Programm geladen und geprüft"
 }
 
-richte_ein() {
-  laeuft "Programm einrichten"
+schreibe_dienste() {
   cat >"$ordner/dienst" <<ENDE
 [Unit]
 Description=$titel
@@ -301,8 +358,39 @@ RestartSec=3
 [Install]
 WantedBy=multi-user.target
 ENDE
-  pct push "$CTID" "$ordner/$programm" "/usr/local/bin/$programm" --perms 755 >>"$bericht" 2>&1
+  # Der Dienst läuft ohne root und kann sich nicht selbst ersetzen. Für den
+  # Knopf in der Oberfläche legt er eine leere Datei ab, darauf startet das hier.
+  cat >"$ordner/update" <<ENDE
+[Unit]
+Description=$titel aktualisieren
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/$programm -daten /var/lib/$programm -aktualisieren netz
+TimeoutStartSec=20min
+NoNewPrivileges=yes
+PrivateTmp=yes
+ENDE
+  cat >"$ordner/ausloeser" <<ENDE
+[Unit]
+Description=Wartet auf den Update-Knopf von $titel
+
+[Path]
+PathExists=/var/lib/$programm/update-anfordern
+
+[Install]
+WantedBy=multi-user.target
+ENDE
   pct push "$CTID" "$ordner/dienst" "/etc/systemd/system/$programm.service" --perms 644 >>"$bericht" 2>&1
+  pct push "$CTID" "$ordner/update" "/etc/systemd/system/$programm-update.service" --perms 644 >>"$bericht" 2>&1
+  pct push "$CTID" "$ordner/ausloeser" "/etc/systemd/system/$programm-update.path" --perms 644 >>"$bericht" 2>&1
+  pct exec "$CTID" -- systemctl daemon-reload >>"$bericht" 2>&1
+}
+
+richte_ein() {
+  laeuft "Programm einrichten"
+  pct push "$CTID" "$ordner/$programm" "/usr/local/bin/$programm" --perms 755 >>"$bericht" 2>&1
+  schreibe_dienste
   # Die Zertifikate braucht das Programm, um Listen über https zu laden.
   if ! pct exec "$CTID" -- test -s /etc/ssl/certs/ca-certificates.crt; then
     laeuft "Zertifikate einrichten"
@@ -311,8 +399,7 @@ ENDE
   fi
   pct exec "$CTID" -- sh -ec "
     id $programm >/dev/null 2>&1 || useradd --system --home-dir /var/lib/$programm --shell /usr/sbin/nologin $programm
-    systemctl daemon-reload
-    systemctl enable --now $programm" >>"$bericht" 2>&1 || stirb "Das Programm startet nicht."
+    systemctl enable --now $programm $programm-update.path" >>"$bericht" 2>&1 || stirb "Das Programm startet nicht."
 
   laeuft "Auf den ersten Start warten"
   local i
@@ -337,6 +424,13 @@ hauptteil() {
   ordner=$(mktemp -d)
   bericht="$ordner/bericht"
   : >"$bericht"
+
+  AKTUALISIEREN=${AKTUALISIEREN:-}
+  if [ -z "$AKTUALISIEREN" ] && fragbar; then frage_vorhaben; fi
+  if [ -n "$AKTUALISIEREN" ]; then
+    aktualisiere "$AKTUALISIEREN"
+    return
+  fi
 
   finde_netz
   CTID=${CTID:-$(pvesh get /cluster/nextid)}

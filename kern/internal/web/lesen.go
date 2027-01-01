@@ -278,6 +278,9 @@ func (s *Server) stand(a *anfrage) (any, error) {
 	aus["einstellungen"] = map[string]any{"dns": e.DNS, "protokoll": e.Log, "erkennung": e.Erkennung, "listen_stunde": e.Stunde, "seite": e.Kinder.Seite}
 	aus["seite_fehler"], _ = s.seiteFehler.Load().(string)
 	aus["neustart"], aus["neustart_moeglich"] = s.neustartNoetig(&e.DNS), s.Neustart != nil
+	if s.Aktuell != nil {
+		aus["aktualisierung"] = s.Aktuell.Stand()
+	}
 	neben := s.Verbund.Nebenserver()
 	for i := range neben {
 		neben[i].Meldung.Kandidaten = nil // nur für die Listenpflege

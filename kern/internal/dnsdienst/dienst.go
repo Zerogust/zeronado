@@ -86,6 +86,7 @@ func Starte(ctx context.Context, ordner string, z *atomic.Pointer[regeln.Zustand
 	}
 	groesserePuffer(cfg.Bind)
 	go d.Reserve.laufeProbe(ctx)
+	go d.Reserve.halteWarm(ctx)
 	return d, nil
 }
 

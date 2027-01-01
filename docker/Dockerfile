@@ -13,7 +13,7 @@ WORKDIR /quelle
 COPY go.mod go.sum ./
 RUN go mod download
 COPY . .
-ARG TARGETOS TARGETARCH FASSUNG=0.2
+ARG TARGETOS TARGETARCH FASSUNG=entwicklung
 RUN CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH \
     go build -trimpath -buildvcs=false -ldflags="-s -w -X main.fassung=$FASSUNG" -o /zeronado .
 
@@ -36,9 +36,11 @@ ENTRYPOINT ["/usr/local/bin/zeronado", "-daten", "/daten"]
 # Container eines davon, startet es gar nicht. Deshalb gibt es zwei Fassungen.
 FROM basis AS dhcp
 RUN setcap cap_net_bind_service,cap_net_raw=+ep /usr/local/bin/zeronado && apk del libcap-setcap
+ENV ZERONADO_ABBILD=ghcr.io/zerogust/zeronado:dhcp
 USER 10001:10001
 EXPOSE 67/udp
 
 FROM basis AS standard
 RUN setcap cap_net_bind_service=+ep /usr/local/bin/zeronado && apk del libcap-setcap
+ENV ZERONADO_ABBILD=ghcr.io/zerogust/zeronado:latest
 USER 10001:10001

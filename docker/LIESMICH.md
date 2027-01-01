@@ -3,12 +3,29 @@
 Gebraucht werden Linux und Docker mit Compose. Aus diesem Ordner:
 
 ```sh
-docker compose up -d --build
+docker compose up -d
 ```
 
 Danach `http://<IP des Rechners>:8080` öffnen und ein Konto anlegen. Wenn alles läuft, im Router die IP des Rechners als DNS-Server eintragen.
 
 Einstellungen, Listen und Statistik liegen im Volume `zeronado_daten`. Sie bleiben bei einer Aktualisierung erhalten, `docker compose down -v` löscht sie.
+
+## Aktualisieren
+
+```sh
+docker compose pull && docker compose up -d
+```
+
+Ohne Compose:
+
+```sh
+docker pull ghcr.io/zerogust/zeronado:latest
+docker stop zeronado && docker rm zeronado
+docker run -d --name zeronado --network host --restart unless-stopped \
+  -v zeronado:/daten ghcr.io/zerogust/zeronado:latest
+```
+
+Ob es eine neue Version gibt, steht in der Oberfläche unter „Server“.
 
 ## Port 53 ist schon belegt
 
@@ -37,7 +54,7 @@ Die Ports 53 und 8080 gehören nie ins Internet.
 
 ## DHCP-Server
 
-In `compose.yaml` `target: dhcp` setzen, `NET_RAW` einschalten und das Host-Netz behalten. Vorher den DHCP-Server im Router ausschalten.
+In `compose.yaml` das Abbild `ghcr.io/zerogust/zeronado:dhcp` eintragen, `NET_RAW` einschalten und das Host-Netz behalten. Vorher den DHCP-Server im Router ausschalten.
 
 ## Eigener Ordner statt Volume
 

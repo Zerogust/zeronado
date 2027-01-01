@@ -3,7 +3,7 @@
 // Bedienelemente gesperrt, deren Werte vom Hauptserver kommen.
 const neben = () => S0?.server_rolle?.rolle == 'neben';
 const NATTR = 'pause pausew gp gs gneu gbearb gsave gdel fr weg ja nein nr nk nd ran save del li lk kn url lweg mo anb anbp vor aweg ss lo e'.split(' ');
-const NTUN = 'lq ltu ltr ltw ltz atempo aordne ean gneu gsp gweg gz di dk dzeit akat aeigen nneu nsp nweg ename weiter erl lsch nutzaus pfja pfnein pfweg pfjetzt k_neu k_an k_sp k_weg k_plus k_zurueck k_schalt k_filt k_fchip k_lern k_lsp k_lweg k_umg k_frist k_seite k_nimm k_vorl kiregel kiauf mwjetzt rvorl kiaus kisp kif kid prfrei sffrei gvja vlz ass sich impja wdabei wblock baus apb apw'.split(' ');
+const NTUN = 'lq ltu ltr ltw ltz aschnell atempo aordne ean gneu gsp gweg gz di dk dzeit akat aeigen nneu nsp nweg ename weiter erl lsch nutzaus pfja pfnein pfweg pfjetzt k_neu k_an k_sp k_weg k_plus k_zurueck k_schalt k_filt k_fchip k_lern k_lsp k_lweg k_umg k_frist k_seite k_nimm k_vorl kiregel kiauf mwjetzt rvorl kiaus kisp kif kid prfrei sffrei gvja vlz ass sich impja wdabei wblock baus apb apw'.split(' ');
 const NFELD = 'ldns lurl awart pfmod aname aip aprot atls enn enz wed wea ern sichf bausn impf'.split(' ');
 const NSPERRE = [...NATTR.map(x => `button[data-${x}],select[data-${x}],input[data-${x}]`), ...NTUN.map(x => `[data-m="${x}"]`), ...NFELD.map(x => '#' + x),
   ...['betrug', 'waechter'].flatMap(x => [`[data-x^="${x}|"]`, `[data-m="xan"][data-w^="${x}|"]`, `[data-m="xl"][data-w^="${x}|"]`])].join();

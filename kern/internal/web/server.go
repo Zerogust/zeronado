@@ -18,6 +18,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	"dnsblocker/internal/aktuell"
 	"dnsblocker/internal/ausfall"
 	"dnsblocker/internal/betrug"
 	"dnsblocker/internal/dhcp"
@@ -78,7 +79,8 @@ type Server struct {
 	Ausfall   *ausfall.Dienst
 	dnsTest   dnsTest
 	tempo     tempoBuch
-	Programm  string // Fassung
+	Programm  string          // Fassung
+	Aktuell   *aktuell.Dienst // fehlt in Tests
 	Betrug    *betrug.Schutz
 	Meldungen *meldungen.Dienst
 	Waechter  *waechter.Dienst
@@ -239,6 +241,9 @@ func (s *Server) Handler() http.Handler {
 	fuer("POST /api/probe/{geraet}", s.probeStarten, Admin, Eltern)
 	fuer("POST /api/probe/{geraet}/frei", s.probeFrei, Admin, Eltern)
 	mensch("POST /api/neustart", s.neustart, Admin)
+	mensch("POST /api/aktualisierung/pruefen", s.updatePruefen, Admin)
+	mensch("PUT /api/aktualisierung", s.updateSetzen, Admin)
+	mensch("POST /api/aktualisierung", s.updateStarten, Admin)
 	mensch("POST /api/verbund/code", s.verbundCode, Admin)
 	mensch("POST /api/verbund/beitreten", s.verbundBeitreten, Admin)
 	mensch("POST /api/verbund/erneut", s.verbundErneut, Admin)

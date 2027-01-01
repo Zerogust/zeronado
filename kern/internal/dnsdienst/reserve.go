@@ -44,6 +44,7 @@ type Reserve struct {
 	fehler   atomic.Uint32   // deren Zahl
 	versuche atomic.Uint32   // Anfragen während der Störung
 	probe    eigeneProbe
+	warm     warm
 }
 
 // Zuletzt ist der Zeitpunkt des letzten Einsatzes, sonst die Nullzeit.
@@ -104,7 +105,8 @@ func (r *Reserve) gelingt() {
 }
 
 func (r *Reserve) ServeDNS(ctx context.Context, ch *middleware.Chain) {
-	a := r.Zustand.Load().Einstellungen().Aufloesung
+	e := r.Zustand.Load().Einstellungen()
+	a := e.Aufloesung
 	var anbieter []einstellungen.Anbieter
 	for _, x := range a.Anbieter {
 		if x.An {
@@ -147,6 +149,11 @@ func (r *Reserve) ServeDNS(ctx context.Context, ch *middleware.Chain) {
 			r.scheitert(req)
 		}
 		ch.CancelWithRcode(dns.RcodeServerFailure, false)
+		return
+	}
+
+	if l := r.wettlaufAnbieter(req, e, anbieter); len(l) > 0 {
+		r.wettlauf(ctx, ch, req, l)
 		return
 	}
 
@@ -239,6 +246,7 @@ func (r *Reserve) frage(ctx context.Context, x einstellungen.Anbieter, req *dns.
 	if err != nil {
 		return nil, err
 	}
+	r.warm.merke(x)
 	return nimmAn(m, f, req)
 }
 

@@ -1,13 +1,16 @@
-# Start aus diesem Ordner: docker compose up -d --build
+# Start aus diesem Ordner: docker compose up -d
+# Aktualisieren:            docker compose pull && docker compose up -d
 name: zeronado
 
 services:
   zeronado:
-    image: zeronado:lokal
-    build:
-      context: ../kern
-      dockerfile: ../docker/Dockerfile
-      target: standard # mit DHCP-Server: dhcp
+    image: ghcr.io/zerogust/zeronado:latest # mit DHCP-Server: ghcr.io/zerogust/zeronado:dhcp
+    # Selbst bauen: die Zeile darüber löschen und diese einschalten, dann
+    # docker compose up -d --build
+    # build:
+    #   context: ../kern
+    #   dockerfile: ../docker/Dockerfile
+    #   target: standard # mit DHCP-Server: dhcp
 
     # Empfohlen: das Netz des Rechners. Nur so sieht der Blocker jedes Gerät mit
     # seiner echten IP- und MAC-Adresse. Hinter der Docker-Bridge fehlt die
@@ -34,7 +37,7 @@ services:
     cap_drop: [ALL]
     cap_add:
       - NET_BIND_SERVICE
-      # - NET_RAW # nur mit target: dhcp, dort aber nötig
+      # - NET_RAW # nur mit DHCP-Server, dort aber nötig
     # Nicht "no-new-privileges" setzen: Es nähme dem Programm genau dieses Recht.
     read_only: true
 

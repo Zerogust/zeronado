@@ -22,6 +22,7 @@ import (
 	"syscall"
 	"time"
 
+	"dnsblocker/internal/aktuell"
 	"dnsblocker/internal/ausfall"
 	"dnsblocker/internal/betrug"
 	"dnsblocker/internal/dhcp"
@@ -57,9 +58,16 @@ func main() {
 	pruefe := flag.String("pruefe", "", "nur prüfen: <Geräte-IP>,<Domain>")
 	zurueck := flag.String("passwort-zuruecksetzen", "", "gibt dem Konto mit diesem Namen ein neues Passwort und schaltet seinen Einmalcode aus")
 	version := flag.Bool("version", false, "Fassung zeigen")
+	aktualisiere := flag.String("aktualisieren", "", "als root: „netz“ holt die neueste Version, sonst der Pfad eines geladenen Programms")
 	flag.Parse()
 	if *version {
 		fmt.Println("Zeronado", fassung)
+		return
+	}
+	if *aktualisiere != "" {
+		if err := tauscheProgramm(*ordner, *aktualisiere); err != nil {
+			log.Fatal(err)
+		}
 		return
 	}
 	if *zurueck != "" {
@@ -81,7 +89,17 @@ func main() {
 
 // fassung zeigt der HA-Tab für beide Server. Beim Veröffentlichen setzt sie
 // der Bau: -ldflags "-X main.fassung=1.2.3".
-var fassung = "0.2"
+var fassung = "entwicklung"
+
+func tauscheProgramm(ordner, woher string) error {
+	ctx, stopp := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stopp()
+	w := aktuell.NeuerWechsel(ordner)
+	if woher == "netz" {
+		return w.AusNetz(ctx)
+	}
+	return w.AusDatei(ctx, woher)
+}
 
 var errNeustart = errors.New("Neustart gewünscht")
 
@@ -199,6 +217,7 @@ func lauf(ordner string, zeige bool, pruefe string) error {
 	s := &web.Server{Kern: k, Konten: konten, Anfragen: wuensche, Statistik: st, Protokoll: prot, Reserve: d.Reserve, Speicher: d.Speicher, DHCP: dh, KI: ai, Start: time.Now(), Ablage: ab, Erkennung: er, Verbund: vb, Beginn: e.DNS, Zeiten: zt, Nutzung: nu, Probe: pl, Programm: fassung + pruefsumme(), Betrug: bt}
 	s.Check = sc
 	s.Ordner = ordner
+	s.Aktuell = aktuell.Oeffne(ordner, fassung, ln.client(""))
 	if s.Pflegebuch, err = web.OeffnePflege(filepath.Join(ordner, "listenpflege.json")); err != nil {
 		return err
 	}
@@ -279,6 +298,7 @@ func lauf(ordner string, zeige bool, pruefe string) error {
 	fertig.Go(func() { s.Beobachte(ctx) })
 	fertig.Go(func() { s.LaufePflege(ctx) })
 	fertig.Go(func() { s.LaufeTempo(ctx) })
+	fertig.Go(func() { s.Aktuell.Laufe(ctx) })
 	fertig.Go(func() { pflegeBetrug(ctx, k, bt) })
 	<-ctx.Done()
 	log.Print("Wird beendet")

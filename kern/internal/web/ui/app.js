@@ -42,7 +42,7 @@ const GNAME = { laptop: 'Computer', phone: 'Handy', tablet: 'Tablet', tv: 'Ferns
 const ART = [['b', 'Blockiert', 'var(--data)'], ['c', 'Zwischenspeicher', 'var(--c1)'], ['s', 'Selbst aufgelöst', 'var(--c2)'], ['o', 'Über Anbieter', 'var(--c3)']];
 const FELD = { geraete: 'Aktivste Geräte', blockiert: 'Am häufigsten blockiert', gefragt: 'Am häufigsten gefragt', grund: 'Warum blockiert', womit: 'Kategorien', ablauf: 'Tagesablauf', typen: 'Anfragetypen', gruppen: 'Gruppen', dns: 'DNS-Server' };
 const ROLLEN = { admin: ['Admin', 'Darf alles einstellen.'], eltern: ['Eltern', 'Regeln, Zeiten und Freigaben für zugewiesene Gruppen.'], mitglied: ['Mitglied', 'Sieht eigene Geräte und kann Freigaben anfragen.'], gast: ['Gast', 'Sieht nur, ob der Schutz läuft.'] };
-const WEG = { blockiert: ['Nicht weitergeleitet', 'Das Gerät bekommt keine Adresse'], zwischenspeicher: ['Aus dem Zwischenspeicher beantwortet', ''], selbst: ['Selbst aufgelöst', 'Ohne fremden DNS-Anbieter'], reserve: ['Über die Reserve beantwortet', 'Das eigene Auflösen hat nicht geklappt'], anbieter: ['Vom Anbieter beantwortet', 'Ohne eigenes Auflösen'], eigen: ['Nach deinen Einstellungen beantwortet', 'Eigener Name, Weiterleitung oder Jugendschutz'] };
+const WEG = { blockiert: ['Nicht weitergeleitet', 'Das Gerät bekommt keine Adresse'], zwischenspeicher: ['Aus dem Zwischenspeicher beantwortet', ''], selbst: ['Selbst aufgelöst', 'Ohne fremden DNS-Anbieter'], reserve: ['Über die Reserve beantwortet', 'Das eigene Auflösen hat nicht geklappt'], anbieter: ['Vom Anbieter beantwortet', 'Ein fremder DNS-Anbieter kennt diese Anfrage'], eigen: ['Nach deinen Einstellungen beantwortet', 'Eigener Name, Weiterleitung oder Jugendschutz'] };
 const MODI = ['selbst', 'anbieter', 'selbst+reserve'];
 
 // Zustand

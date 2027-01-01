@@ -205,6 +205,9 @@ type Aufl struct {
 	ListenDNS string `json:"listen_dns"`
 	// NachTempo misst die Anbieter täglich und fragt den schnellsten zuerst.
 	NachTempo bool `json:"nach_tempo"`
+	// Schnell fragt bei ModusReserve gleichzeitig selbst und beim Anbieter. Der
+	// sieht dann jeden neuen Namen, deshalb ist es ab Werk aus.
+	Schnell bool `json:"schnell"`
 }
 
 // Wege, auf denen ein Anbieter verschlüsselt gefragt wird.

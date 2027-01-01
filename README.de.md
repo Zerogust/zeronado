@@ -13,7 +13,7 @@ Ein DNS-Werbeblocker für dein Heimnetz. Er löst Namen selbst auf, blockiert We
 ## Was es kann
 
 - **Werbung und Tracker blockieren**, im ganzen Netz, mit bekannten Listen und eigenen Regeln.
-- **Namen selbst auflösen.** Klappt das nicht, fragt Zeronado einen verschlüsselten Anbieter über TLS, HTTPS, QUIC oder HTTP/3. Die Anbieter werden täglich gemessen, der schnellste kommt zuerst dran.
+- **Namen selbst auflösen.** Klappt das nicht, fragt Zeronado einen verschlüsselten Anbieter über TLS, HTTPS, QUIC oder HTTP/3. Die Anbieter werden täglich gemessen, der schnellste kommt zuerst dran. Auf Wunsch fragt Zeronado beides gleichzeitig und nimmt die schnellere Antwort.
 - **Regeln je Gerät, Gruppe oder Netz.** Einzelne Dienste wie TikTok oder YouTube sperren oder freigeben, nicht nur ganze Kategorien.
 - **Kinderschutz.** Zeitkonten, Schlafenszeit, Hausaufgabenzeit und eine Seite, auf der Kinder um Freigabe bitten.
 - **Ein Protokoll zum Anfassen.** Jede Zeile nennt den Grund, sperren und freigeben geht direkt dort.
@@ -52,17 +52,17 @@ Beide sind ausgereift und haben eine große Gemeinschaft. Zeronado ist neu. Es s
 
 ### Ist es schneller?
 
-Unter hoher Last ja. Zu Hause merkst du davon nichts, denn bekannte und blockierte Namen beantworten alle drei in weniger als einer Millisekunde. Der erste Aufruf eines selten genutzten Namens dauert bei Zeronado länger, weil es die zuständigen Server selbst fragt statt einen großen Anbieter.
+Unter hoher Last ja. Zu Hause merkst du davon nichts, denn bekannte und blockierte Namen beantworten alle drei in weniger als einer Millisekunde. Der erste Aufruf eines selten genutzten Namens dauert länger, wenn Zeronado ihn selbst auflöst, denn die zuständigen Server stehen oft weit weg. Mit **Schneller erster Aufruf** fragt es gleichzeitig einen verschlüsselten Anbieter. Dann ist es so schnell wie die anderen, aber der Anbieter sieht jeden neu aufgerufenen Namen. Ab Werk ist das ausgeschaltet.
 
-| Mittlerer Wert aus drei Durchgängen | Zeronado 0.3.0 | Pi-hole | AdGuard Home |
+| Mittlerer Wert | Zeronado | Pi-hole | AdGuard Home |
 |---|---|---|---|
 | Blockierte Namen, Antworten pro Sekunde | **31.700** | 11.400 | 12.900 |
 | Gemerkte Namen, Antworten pro Sekunde | **24.300** | 10.200 | 11.400 |
 | Blockierter Name bei 1.000 Anfragen pro Sekunde | 0,31 ms | 0,31 ms | 0,45 ms |
-| Erste Anfrage nach einem selteneren Namen | 122 ms | **27 ms** | 30 ms |
+| Erste Anfrage nach einem selteneren Namen | 96 ms, mit „Schneller erster Aufruf“ **27 ms** | **27 ms** | 32 ms |
 | Arbeitsspeicher | 244 MB | **114 MB** | 495 MB |
 
-Selbst gemessen mit `dnsperf`: offizielle Docker-Abbilder, nacheinander im selben Container (2 Kerne eines Core i9-13900H, 1 GB Arbeitsspeicher), mit denselben sieben Listen (1,2 Millionen Einträge). Die Abfragebremsen waren aus, alles andere blieb auf den Vorgaben. Das Messprogramm lief auf demselben Rechner. Bei dir kommen andere Zahlen heraus.
+Selbst gemessen mit `dnsperf`: offizielle Docker-Abbilder, nacheinander im selben Container (2 Kerne eines Core i9-13900H, 1 GB Arbeitsspeicher), mit denselben sieben Listen (1,2 Millionen Einträge). Die Abfragebremsen waren aus, alles andere blieb auf den Vorgaben. Das Messprogramm lief auf demselben Rechner. Die ersten Anfragen sind einzeln gemessen, mit je 150 Namen, Cloudflare als Anbieter und Zeronado 0.4.0. Alle anderen Zeilen stammen aus drei Durchgängen mit Zeronado 0.3.0. Bei dir kommen andere Zahlen heraus.
 
 ### Was passt zu dir?
 
@@ -88,6 +88,13 @@ docker run -d --name zeronado --network host --restart unless-stopped \
 ```
 
 Mehr dazu, auch zum DHCP-Server, steht in [docker/LIESMICH.md](docker/LIESMICH.md).
+
+### Aktualisieren
+
+Zeronado sieht einmal am Tag bei GitHub nach und meldet neue Versionen. Installiert wird nie von selbst.
+
+- **Proxmox:** auf der Seite „Server“ auf **Aktualisieren** klicken. Oder den Installationsbefehl noch einmal ausführen und „aktualisieren“ wählen. Startet eine neue Version nicht richtig, kommt die alte samt Einstellungen zurück.
+- **Docker:** das neue Abbild holen und den Container neu anlegen. Den genauen Befehl zeigt die Seite „Server“.
 
 ### Danach
 

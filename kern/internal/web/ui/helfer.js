@@ -23,6 +23,7 @@ document.addEventListener('change', e => {
   tu(f, `${n} wird jetzt über ${PROT[p][1]} gefragt`, r).then(ok => ok ? dtTeste(false) : alles());
 });
 Object.assign(MK, {
+  aschnell: () => { const an = !S0.aufloesung.schnell, [f, r] = aufl(a => a.schnell = an); tu(f, an ? 'Neue Namen werden jetzt gleichzeitig beim Anbieter gefragt' : 'Der Anbieter wird nur noch gefragt, wenn das eigene Auflösen scheitert', r); },
   atempo: () => { const an = !S0.aufloesung.nach_tempo, [f, r] = aufl(a => a.nach_tempo = an); tu(f, an ? '' : 'Die Reihenfolge bleibt jetzt, wie du sie festlegst', r).then(ok => ok && an && MK.aordne()); },
   aordne: async () => {
     if (atLauf) return; atLauf = true; alles();
@@ -108,7 +109,7 @@ const SHILFE = {
   },
   ki: () => kiRand(),
   aufl() {
-    const w = heuteWege(), l = [['Zwischenspeicher', w[1], '', 'var(--c1)'], ['Selbst aufgelöst', w[2], '', 'var(--c2)'], ['Über Anbieter', w[3], '', 'var(--c3)'], ['Eigene Einträge', w[4], '', 'var(--grau)']].filter(x => x[1]);
+    const w = heuteWege(), l = [['Zwischenspeicher', w[1], '', 'var(--c1)'], ['Selbst aufgelöst', w[2], '', 'var(--c2)'], ['Über Anbieter', w[3] + w[4], '', 'var(--c3)']].filter(x => x[1]);
     return hK('Woher die Antworten kommen', 'Heute, ohne blockierte Domains.') + (l.length ? `<div class="ab">${hB(l)}</div>` : '')
       + (S0.aufloesung.modus == 'selbst' ? '' : hA('Welche Verschlüsselung?', `<dl class="hdl"><dt>TLS</dt><dd>Bewährt und überall verfügbar. Gut als Standard.</dd><dt>QUIC</dt><dd>Schneller, wenn die Leitung Pakete verliert.</dd><dt>HTTPS</dt><dd>Sieht aus wie normales Surfen. Hilft, wenn ein Netz Port 853 sperrt.</dd><dt>HTTP/3</dt><dd>HTTPS auf Basis von QUIC.</dd></dl><p class="m" style="margin-top:10px">Kommen QUIC oder HTTP/3 nicht durch, geht es von selbst über TLS oder HTTPS weiter. Unverschlüsselt wird es dadurch nie.</p>`));
   },

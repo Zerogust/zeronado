@@ -13,7 +13,7 @@ A DNS ad blocker for your home network. It resolves names itself, blocks ads and
 ## What it does
 
 - **Blocks ads and trackers** for the whole network, with well-known lists and your own rules.
-- **Resolves names itself.** If that fails, it asks an encrypted provider over TLS, HTTPS, QUIC or HTTP/3. Providers are measured daily and the fastest goes first.
+- **Resolves names itself.** If that fails, it asks an encrypted provider over TLS, HTTPS, QUIC or HTTP/3. Providers are measured daily and the fastest goes first. If you like, it asks both at once and uses the faster answer.
 - **Rules per device, group or network.** Block or allow single services such as TikTok or YouTube, not just whole categories.
 - **Parental controls.** Time budgets, bedtimes, homework time, and a page where children can ask for access.
 - **A log you can act on.** Every line says why something was blocked, and you can block or allow it right there.
@@ -52,17 +52,17 @@ Both are mature projects with large communities. Zeronado is new. It aims to be 
 
 ### Is it faster?
 
-Under heavy load, yes. In a normal home you won't notice, because all three answer known and blocked names in under a millisecond. The first visit to a rarely used name takes longer with Zeronado, because it asks the responsible servers itself instead of a large provider.
+Under heavy load, yes. In a normal home you won't notice, because all three answer known and blocked names in under a millisecond. The first visit to a rarely used name takes longer when Zeronado resolves it itself, because the responsible servers are often far away. Turn on **Fast first visit** and it also asks an encrypted provider at the same time. That makes it as fast as the others, but the provider then sees every newly visited name. It is off by default.
 
-| Median of three runs | Zeronado 0.3.0 | Pi-hole | AdGuard Home |
+| Median | Zeronado | Pi-hole | AdGuard Home |
 |---|---|---|---|
 | Blocked names, answers per second | **31,700** | 11,400 | 12,900 |
 | Cached names, answers per second | **24,300** | 10,200 | 11,400 |
 | Blocked name at 1,000 queries per second | 0.31 ms | 0.31 ms | 0.45 ms |
-| First lookup of a less common name | 122 ms | **27 ms** | 30 ms |
+| First lookup of a less common name | 96 ms, or **27 ms** with Fast first visit | **27 ms** | 32 ms |
 | Memory | 244 MB | **114 MB** | 495 MB |
 
-We measured this ourselves with `dnsperf`: official Docker images, one after the other in the same container (2 cores of a Core i9-13900H, 1 GB of memory), with the same seven lists (1.2 million entries). Rate limits were off, everything else was left at its defaults. The test client ran on the same machine. Your numbers will differ.
+We measured this ourselves with `dnsperf`: official Docker images, one after the other in the same container (2 cores of a Core i9-13900H, 1 GB of memory), with the same seven lists (1.2 million entries). Rate limits were off, everything else was left at its defaults. The test client ran on the same machine. First lookups were measured separately with 150 names each and Cloudflare as the provider, using Zeronado 0.4.0. All other rows are the median of three runs with Zeronado 0.3.0. Your numbers will differ.
 
 ### Which one suits you?
 
@@ -88,6 +88,13 @@ docker run -d --name zeronado --network host --restart unless-stopped \
 ```
 
 More options, such as the DHCP server, are described in [docker/LIESMICH.md](docker/LIESMICH.md) (German).
+
+### Updates
+
+Zeronado checks GitHub once a day and tells you about new versions. It never installs them on its own.
+
+- **Proxmox:** press **Update** on the Server page. Or run the install command again and choose “Aktualisieren”. If a new version doesn't start properly, the old one comes back with its settings.
+- **Docker:** pull the new image and recreate the container. The Server page shows the exact command.
 
 ### Afterwards
 
