@@ -17,6 +17,7 @@ Ein DNS-Werbeblocker für dein Heimnetz. Er löst Namen selbst auf, blockiert We
 - **Regeln je Gerät, Gruppe oder Netz.** Einzelne Dienste wie TikTok oder YouTube sperren oder freigeben, nicht nur ganze Kategorien.
 - **Kinderschutz.** Zeitkonten, Schlafenszeit, Hausaufgabenzeit und eine Seite, auf der Kinder um Freigabe bitten.
 - **Ein Protokoll zum Anfassen.** Jede Zeile nennt den Grund, sperren und freigeben geht direkt dort.
+- **Hilfe beim Router.** Zeronado erkennt ihn und zeigt jeden Schritt, zum Beispiel für FRITZ!Box, Speedport, Omada, UniFi und ASUS. Manche Router können auch Geräte umleiten, die einen eigenen DNS-Server benutzen.
 - **Zwei Server, eine Adresse.** Fällt der erste aus, übernimmt der zweite.
 - **Konten mit Rollen** für Admins, Eltern, Mitglieder und Gäste.
 - **Home Assistant, REST-API und MCP.** Der KI-Assistent ist freiwillig und bleibt aus, bis du einen eigenen Schlüssel einträgst.
@@ -99,7 +100,7 @@ Zeronado sieht einmal am Tag bei GitHub nach und meldet neue Versionen. Installi
 ### Danach
 
 1. `http://<Adresse des Servers>:8080` öffnen und dein Konto anlegen.
-2. Die Adresse des Servers im Router als DNS-Server eintragen.
+2. Der Router-Anleitung am Ende der Einrichtung folgen. Später findest du sie auf der Seite „Netzwerk“.
 
 Die Ports 53 und 8080 gehören nie ins Internet.
 

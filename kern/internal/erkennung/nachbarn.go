@@ -124,6 +124,14 @@ func (d *Dienst) behalteV6(macs map[netip.Addr]string, jetzt time.Time) {
 	}
 }
 
+// Ausgang nennt den Router, über den dieser Server ins Internet geht. Im selben
+// Netz ist es auch der Router der Geräte. Unbekanntes bleibt leer.
+func (d *Dienst) Ausgang() (ip netip.Addr, hersteller string) {
+	d.mu.RLock()
+	defer d.mu.RUnlock()
+	return d.weg, d.herstellerZu(d.macs[d.weg])
+}
+
 // Router meldet, ob die Adresse zu einem Router gehört. Fragt er, kann jedes
 // Gerät dahinterstecken.
 func (d *Dienst) Router(ip netip.Addr) bool {

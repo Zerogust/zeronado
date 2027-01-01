@@ -60,6 +60,7 @@ type Dienst struct {
 	macs     map[netip.Addr]string
 	v6       map[netip.Addr]zuordnung
 	router   map[string]bool // MAC-Adressen
+	weg      netip.Addr      // der Router, über den dieser Server ins Internet geht
 	klass    map[netip.Addr]dhcp.Vergabe
 	klassMAC map[string]dhcp.Vergabe
 	firma    map[string]string
@@ -361,7 +362,8 @@ func (d *Dienst) frische() {
 			da = append(da, nachbar{ip: v.IP, mac: v.MAC}) // hat gerade verlängert
 		}
 	}
-	if m := arp[standardweg()]; m != "" {
+	weg := standardweg()
+	if m := arp[weg]; m != "" {
 		router[m] = true
 	}
 	if d.Gesehen != nil {
@@ -386,6 +388,7 @@ func (d *Dienst) frische() {
 	defer d.mu.Unlock()
 	d.behalteV6(arp, jetzt)
 	d.macs, d.klass, d.klassMAC, d.router = arp, klass, klassMAC, router
+	d.weg = weg
 	if fehlt {
 		d.firma = firma
 	}

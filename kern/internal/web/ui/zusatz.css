@@ -320,3 +320,6 @@ textarea{font:inherit}
 /* Die Kategorie zeigt schon das Symbol vor der Domain */
 @media(min-width:761px) and (max-width:1600px){.lg>:nth-child(3){display:none}.lg{grid-template-columns:60px minmax(0,1.7fr) minmax(0,1fr) minmax(0,1.15fr) 112px;gap:0 14px}}
 @media(max-width:760px){.lg{grid-template-columns:58px minmax(0,1fr) auto}.ltag{padding:12px 16px 4px}}
+
+/* Router-Hilfe */
+.rt h3,.asi .rtw~h3{margin-top:24px}.rt h4{margin:18px 0 6px}.rtw{max-width:360px;margin-top:8px}.rtn{margin:12px 0}.rt .hold p{margin-top:6px}.rt .hold,.asi .schritte~.hold{margin:14px 0;max-width:76ch}.rt .hold+.m{margin-top:10px}

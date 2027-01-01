@@ -273,6 +273,7 @@ func (s *Server) Handler() http.Handler {
 	mensch("POST /api/ha/uebergeben", s.haUebergeben, Admin)
 	offen("POST /api/verbund/abgleich", s.verbundAbgleich) // prüft selbst den Kopplungsschlüssel
 	fuer("GET /api/netzwerk", s.netzwerk, Admin)
+	fuer("GET /api/router", s.router, Admin)
 	fuer("POST /api/netzwerk/suche", s.dhcpSuche, Admin)
 	mensch("PUT /api/eingerichtet", s.eingerichtet, Admin)
 	mensch("PUT /api/ki", s.kiSetzen, Admin)

@@ -5,6 +5,8 @@ import (
 	"net/http"
 	"strings"
 	"testing"
+
+	"dnsblocker/internal/router"
 )
 
 func TestInSprache(t *testing.T) {
@@ -39,6 +41,26 @@ func TestWoerterbuch(t *testing.T) {
 			}
 			if n != aus || en == "" {
 				t.Errorf("%s: %q hat %d Platzhalter, %q hat %d", p, de, n, en, aus)
+			}
+		}
+	}
+}
+
+// Die Router-Anleitungen kommen vom Server. Fehlte eine Übersetzung, stünde
+// mitten in den Schritten deutscher Text.
+func TestRouterUebersetzt(t *testing.T) {
+	roh, err := ui.ReadFile("ui/en.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	m := map[string]string{}
+	if err := json.Unmarshal(roh, &m); err != nil {
+		t.Fatal(err)
+	}
+	for _, a := range router.Alle {
+		for _, s := range append(append([]string{a.Vorab, a.Hinweis, a.AbfangenText}, a.Schritte...), a.Abfangen...) {
+			if s != "" && m[s] == "" {
+				t.Errorf("%s: ohne Übersetzung: %s", a.ID, s)
 			}
 		}
 	}

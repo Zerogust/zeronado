@@ -17,6 +17,7 @@ A DNS ad blocker for your home network. It resolves names itself, blocks ads and
 - **Rules per device, group or network.** Block or allow single services such as TikTok or YouTube, not just whole categories.
 - **Parental controls.** Time budgets, bedtimes, homework time, and a page where children can ask for access.
 - **A log you can act on.** Every line says why something was blocked, and you can block or allow it right there.
+- **Help with your router.** Zeronado recognises it and shows each step, for example for FRITZ!Box, Speedport, Omada, UniFi and ASUS. Some routers can also redirect devices that use their own DNS server.
 - **Two servers, one address.** The second server takes over if the first one fails.
 - **Accounts with roles** for admins, parents, members and guests.
 - **Home Assistant, REST API and MCP.** The optional AI assistant is off until you add your own key.
@@ -99,7 +100,7 @@ Zeronado checks GitHub once a day and tells you about new versions. It never ins
 ### Afterwards
 
 1. Open `http://<address of the server>:8080` and create your account.
-2. Enter the server's address as the DNS server in your router.
+2. Follow the router guide at the end of the setup. You can also find it later on the Network page.
 
 Never make ports 53 and 8080 reachable from the internet.
 
