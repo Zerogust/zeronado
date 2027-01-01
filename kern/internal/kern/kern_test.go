@@ -100,3 +100,25 @@ func TestListenLadenAendernUndVonHand(t *testing.T) {
 		t.Error("kaputte Datei hat die Einstellungen verändert")
 	}
 }
+
+// Zwei Änderungen mit derselben Uhrzeit: Die zweite darf nicht untergehen.
+func TestGleicheUhrzeit(t *testing.T) {
+	t.Parallel()
+	o := t.TempDir()
+	k, err := Oeffne(o)
+	if err != nil {
+		t.Fatal(err)
+	}
+	hand := k.Einstellungen().Kopie()
+	hand.Listen[0].Name = "Von Hand geändert"
+	if err := einstellungen.Sichere(k.datei, hand); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Chtimes(k.datei, k.stempel.ModTime(), k.stempel.ModTime()); err != nil {
+		t.Fatal(err)
+	}
+	k.pruefeDatei()
+	if n := k.Einstellungen().Listen[0].Name; n != "Von Hand geändert" {
+		t.Errorf("Änderung übersehen: %q", n)
+	}
+}

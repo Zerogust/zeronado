@@ -49,8 +49,8 @@ type Kern struct {
 
 	sofort atomic.Bool // Listen beim nächsten Durchgang neu laden
 
-	mu       sync.Mutex // schützt alles darunter und jede Änderung
-	stempel  time.Time
+	mu       sync.Mutex  // schützt alles darunter und jede Änderung
+	stempel  os.FileInfo // nil, wenn die Datei fehlt
 	signatur string
 	index    *listen.Index
 	kat      *listen.Kategorien
@@ -261,12 +261,21 @@ func (k *Kern) liesListen(e *einstellungen.Einstellungen) {
 	k.index, k.kat = x, kat
 }
 
-func (k *Kern) liesStempel() time.Time {
+func (k *Kern) liesStempel() os.FileInfo {
 	i, err := os.Stat(k.datei)
 	if err != nil {
-		return time.Time{}
+		return nil
 	}
-	return i.ModTime()
+	return i
+}
+
+// gleicherStand vergleicht nicht nur die Zeit. Linux stempelt auf wenige
+// Millisekunden genau, zwei Änderungen kurz nacheinander sähen gleich aus.
+func gleicherStand(a, b os.FileInfo) bool {
+	if a == nil || b == nil {
+		return a == nil && b == nil
+	}
+	return a.ModTime().Equal(b.ModTime()) && a.Size() == b.Size() && os.SameFile(a, b)
 }
 
 // LadeNeu holt alle Listen in den nächsten Sekunden neu.
@@ -296,7 +305,7 @@ func (k *Kern) pruefeDatei() {
 	k.mu.Lock()
 	defer k.mu.Unlock()
 	s := k.liesStempel()
-	if s.Equal(k.stempel) {
+	if gleicherStand(s, k.stempel) {
 		return
 	}
 	k.stempel = s
