@@ -24,6 +24,52 @@ Ein DNS-Werbeblocker für dein Heimnetz. Er löst Namen selbst auf, blockiert We
 
 ![Protokoll](bilder/protokoll-de.jpg)
 
+## Vergleich mit Pi-hole und AdGuard Home
+
+Beide sind ausgereift und haben eine große Gemeinschaft. Zeronado ist neu. Es soll für einen Haushalt alles in einem Programm bieten, ohne Zusatzsoftware.
+
+| | Zeronado | Pi-hole | AdGuard Home |
+|---|---|---|---|
+| Werbung blockieren mit Listen und eigenen Regeln | Ja | Ja | Ja |
+| Namen selbst auflösen, ohne Anbieter | Ja | Mit Unbound | – |
+| Verschlüsselte Anbieter (DoT, DoH) | Ja | Mit Zusatzsoftware | Ja |
+| Verschlüsseltes DNS für eigene Geräte | Ja | Mit Zusatzsoftware | Ja |
+| Regeln je Gerät | Ja | Ja | Ja |
+| Gerätegruppen mit Namen | Ja | Ja | Schlagwörter |
+| Einzelne Dienste wie TikTok sperren | Ja | Eigene Regeln | Ja |
+| Zeitpläne | Ja | – | Für gesperrte Dienste |
+| Tägliche Zeitkonten für Kinder | Ja | – | – |
+| Kinder können um Freigabe bitten | Ja | – | – |
+| Konten mit Rollen | Ja | – | Konten ohne Rollen |
+| Anmeldung mit zweitem Faktor | Ja | Ja | – |
+| Zweiter Server mit Abgleich und gemeinsamer Adresse | Ja | – | Mit Zusatzsoftware |
+| DHCP-Server | Ja | Ja | Ja |
+| REST-API | Ja | Ja | Ja |
+| MCP für KI-Assistenten | Ja | – | – |
+| Lizenz | AGPL-3.0 | EUPL-1.2 | GPL-3.0 |
+
+„–“ heißt: In der offiziellen Dokumentation haben wir dazu nichts gefunden. Stand Januar 2027: Pi-hole Core 6.7 mit FTL 6.9.1, AdGuard Home 1.0.3. Stimmt etwas nicht mehr? Dann eröffne bitte ein Issue.
+
+### Ist es schneller?
+
+Unter hoher Last ja. Zu Hause merkst du davon nichts, denn bekannte und blockierte Namen beantworten alle drei in weniger als einer Millisekunde. Der erste Aufruf eines selten genutzten Namens dauert bei Zeronado länger, weil es die zuständigen Server selbst fragt statt einen großen Anbieter.
+
+| Mittlerer Wert aus drei Durchgängen | Zeronado 0.3.0 | Pi-hole | AdGuard Home |
+|---|---|---|---|
+| Blockierte Namen, Antworten pro Sekunde | **31.700** | 11.400 | 12.900 |
+| Gemerkte Namen, Antworten pro Sekunde | **24.300** | 10.200 | 11.400 |
+| Blockierter Name bei 1.000 Anfragen pro Sekunde | 0,31 ms | 0,31 ms | 0,45 ms |
+| Erste Anfrage nach einem selteneren Namen | 122 ms | **27 ms** | 30 ms |
+| Arbeitsspeicher | 244 MB | **114 MB** | 495 MB |
+
+Selbst gemessen mit `dnsperf`: offizielle Docker-Abbilder, nacheinander im selben Container (2 Kerne eines Core i9-13900H, 1 GB Arbeitsspeicher), mit denselben sieben Listen (1,2 Millionen Einträge). Die Abfragebremsen waren aus, alles andere blieb auf den Vorgaben. Das Messprogramm lief auf demselben Rechner. Bei dir kommen andere Zahlen heraus.
+
+### Was passt zu dir?
+
+- **Zeronado**, wenn du Kinderschutz, mehrere Konten, eigene Namensauflösung und einen zweiten Server in einem Programm willst.
+- **Pi-hole**, wenn du wenig Arbeitsspeicher und ein bewährtes System mit großer Gemeinschaft willst.
+- **AdGuard Home**, wenn du ein bewährtes Komplettprogramm willst und dir ein DNS-Anbieter recht ist.
+
 ## Installieren
 
 ### Proxmox VE

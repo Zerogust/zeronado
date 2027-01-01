@@ -24,6 +24,52 @@ A DNS ad blocker for your home network. It resolves names itself, blocks ads and
 
 ![Log](bilder/log-en.jpg)
 
+## Compared with Pi-hole and AdGuard Home
+
+Both are mature projects with large communities. Zeronado is new. It aims to be one tool for a household, without add-ons.
+
+| | Zeronado | Pi-hole | AdGuard Home |
+|---|---|---|---|
+| Blocks ads with lists and your own rules | Yes | Yes | Yes |
+| Resolves names itself, without a provider | Yes | With Unbound | – |
+| Encrypted providers (DoT, DoH) | Yes | With extra software | Yes |
+| Encrypted DNS for your own devices | Yes | With extra software | Yes |
+| Rules per device | Yes | Yes | Yes |
+| Named device groups | Yes | Yes | Tags |
+| Block single services such as TikTok | Yes | Own rules | Yes |
+| Schedules | Yes | – | For blocked services |
+| Daily time budgets for children | Yes | – | – |
+| Children can ask for access | Yes | – | – |
+| Accounts with roles | Yes | – | Accounts, no roles |
+| Two-factor login | Yes | Yes | – |
+| Second server with sync and a shared address | Yes | – | With extra software |
+| DHCP server | Yes | Yes | Yes |
+| REST API | Yes | Yes | Yes |
+| MCP for AI assistants | Yes | – | – |
+| License | AGPL-3.0 | EUPL-1.2 | GPL-3.0 |
+
+“–” means we found nothing about it in the official documentation. As of January 2027: Pi-hole Core 6.7 with FTL 6.9.1, AdGuard Home 1.0.3. Something wrong or outdated? Please open an issue.
+
+### Is it faster?
+
+Under heavy load, yes. In a normal home you won't notice, because all three answer known and blocked names in under a millisecond. The first visit to a rarely used name takes longer with Zeronado, because it asks the responsible servers itself instead of a large provider.
+
+| Median of three runs | Zeronado 0.3.0 | Pi-hole | AdGuard Home |
+|---|---|---|---|
+| Blocked names, answers per second | **31,700** | 11,400 | 12,900 |
+| Cached names, answers per second | **24,300** | 10,200 | 11,400 |
+| Blocked name at 1,000 queries per second | 0.31 ms | 0.31 ms | 0.45 ms |
+| First lookup of a less common name | 122 ms | **27 ms** | 30 ms |
+| Memory | 244 MB | **114 MB** | 495 MB |
+
+We measured this ourselves with `dnsperf`: official Docker images, one after the other in the same container (2 cores of a Core i9-13900H, 1 GB of memory), with the same seven lists (1.2 million entries). Rate limits were off, everything else was left at its defaults. The test client ran on the same machine. Your numbers will differ.
+
+### Which one suits you?
+
+- **Zeronado** if you want parental controls, several accounts, your own resolver and a second server in one program.
+- **Pi-hole** if you want little memory use and a proven system with a large community.
+- **AdGuard Home** if you want a proven all-in-one program and are happy to use a DNS provider.
+
 ## Install
 
 ### Proxmox VE
