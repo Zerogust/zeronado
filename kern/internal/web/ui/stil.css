@@ -1,0 +1,113 @@
+/* DNS-Test */
+.dtk{display:flex;gap:16px;align-items:start;justify-content:space-between}.dtk .btn{flex:none}
+.dtu{display:flex;flex-wrap:wrap;align-items:center;gap:4px 9px;margin:12px 0 6px}
+.dtz{display:grid;grid-template-columns:7px minmax(0,1fr) auto;gap:3px 11px;align-items:center;padding:8px 0}.dtz b,.dtz small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dtz small{color:var(--mute);font-size:12.5px}
+.dtw{font-weight:600}.dtz.aus .dtw{font-weight:400;color:var(--mute);font-size:12.5px;max-width:17ch;text-align:right}.dtz .bar{grid-column:2/-1;height:4px}.dtz .bar i{background:var(--c3)}.dtz.aus .bar{visibility:hidden}
+.dt .dtz{max-width:680px}.dtka{padding:20px 28px 18px;border-top:1px solid var(--line)}.dtka .dtu{margin-top:2px}.dtka .dtz{padding:6px 0}.dtka .dtz small{display:none}
+@media(max-width:760px){.dtka{padding:18px 16px}.dtk{flex-direction:column}}
+
+/* Gemeinsam für Kacheln, Farbig und Kompakt: Die Übersicht wird ein Raster. */
+:root:not([data-stil=klar]){--rund:18px;--luft:12px;--karte:var(--sheet)}
+:root:not([data-stil=klar]) #blatt{background:none;box-shadow:none;border-radius:0}
+:root:not([data-stil=klar]) #haupt{padding:0 14px 20px 6px}
+:root:not([data-stil=klar]) .titel{padding:20px 6px 14px}
+:root:not([data-stil=klar]) .start{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--luft)}
+:root:not([data-stil=klar]) .start>.fe{display:contents}
+:root:not([data-stil=klar]) .start>:not(.fe,.nurklein),:root:not([data-stil=klar]) .start>.fe>section{margin:0;border:0;border-radius:var(--rund);background:var(--karte);padding:18px 20px;min-width:0}
+:root:not([data-stil=klar]) .start>.held{grid-column:span 4;order:1;padding:20px 0 6px}
+:root:not([data-stil=klar]) .start>.held:has(+.nurklein+.dia),:root:not([data-stil=klar]) .start>.nurklein{grid-column:1/-1}
+:root:not([data-stil=klar]) .start>.nurklein{order:0;padding:16px 14px;background:var(--karte);border-radius:var(--rund)}
+:root:not([data-stil=klar]) .start>.dtka{grid-column:span 2;order:2}
+:root:not([data-stil=klar]) .start>.dia{grid-column:1/-1;order:3}
+:root:not([data-stil=klar]) .start>.kgk{grid-column:1/-1;order:4}
+:root:not([data-stil=klar]) .start>.abl{grid-column:1/-1;order:6}
+:root:not([data-stil=klar]) .start>.fe>section{grid-column:span 3;order:5}
+:root:not([data-stil=klar]) .held .kz{grid-template-columns:1fr;gap:14px}
+:root:not([data-stil=klar]) .held .kz dl{justify-content:flex-start}
+:root:not([data-stil=klar]) #haupt :is(.ein,.tab){background:var(--karte);border-radius:var(--rund);margin:0 0 var(--luft)}
+:root:not([data-stil=klar]) #haupt .ein{padding:20px 22px!important}
+:root:not([data-stil=klar]) #haupt .tab{overflow:clip;padding:4px 0 8px}
+:root:not([data-stil=klar]) #haupt .gk{background:var(--karte)}
+:root:not([data-stil=klar]) #haupt :is(.wahl,.zwei,.liste){margin:0 0 var(--luft);padding:0}
+:root:not([data-stil=klar]) #haupt :is(.wahl,.sk,.gkarte){background:var(--karte);box-shadow:none;border-radius:var(--rund)}
+:root:not([data-stil=klar]) #haupt .wahl{overflow:hidden}
+:root:not([data-stil=klar]) #haupt :is(.an2,.handy){border:0;border-radius:var(--rund);margin:0 0 var(--luft)}
+:root:not([data-stil=klar]) #haupt :is(.rkat,#lzs,.lg.gk){background:var(--karte)}
+:root:not([data-stil=klar]) #haupt :not(.rkat)+.rkat{border-radius:var(--rund) var(--rund) 0 0;border-top:0}
+:root:not([data-stil=klar]) #haupt .rkat:not(:has(+.rkat)){border-radius:0 0 var(--rund) var(--rund);margin-bottom:var(--luft)}
+:root:not([data-stil=klar]) #haupt :not(.rkat)+.rkat:not(:has(+.rkat)){border-radius:var(--rund)}
+:root:not([data-stil=klar]) #haupt .lg.gk{border-radius:var(--rund) var(--rund) 0 0}:root:not([data-stil=klar]) #haupt #lzs{border-radius:0 0 var(--rund) var(--rund);padding-bottom:8px}
+:root:not([data-stil=klar]) #haupt :is(.dhin,.rfuss,.livez,.leg0,.leer){padding-left:6px;padding-right:6px}
+:root:not([data-stil=klar]) #haupt :is(.hkopf,.hgem,.rahmen){margin-left:0;margin-right:0;margin-bottom:var(--luft)}:root:not([data-stil=klar]) #haupt :is(.hkopf,.hgem){background:var(--karte);border-radius:var(--rund);box-shadow:none}:root:not([data-stil=klar]) #haupt .hgem{margin-top:0}
+@media(min-width:1081px){:root:not([data-stil=klar]) #seite{border:0;background:var(--karte);border-radius:var(--rund);margin:14px 14px 14px 0}}
+@media(max-width:1200px){:root:not([data-stil=klar]) .start>.held{grid-column:1/-1}:root:not([data-stil=klar]) .start>.dtka{grid-column:1/-1}}
+@media(max-width:760px){:root:not([data-stil=klar]) #haupt{padding:0 10px 16px}:root:not([data-stil=klar]) .start>.fe>section{grid-column:1/-1}:root:not([data-stil=klar]) .start>:not(.fe,.nurklein,.held),:root:not([data-stil=klar]) .start>.fe>section{padding:16px 14px}}
+
+/* Kacheln: ruhiger Grund, eine dunkle Leitkachel */
+:root[data-stil=kacheln]{--h:250;--frame:oklch(.945 .008 250);--acc:oklch(.5 .15 258);--data:oklch(.66 .19 24);--soft:oklch(.94 .028 255);--plate:oklch(.29 .05 262);--c1:oklch(.6 .15 258);--c2:oklch(.76 .1 235);--c3:oklch(.72 .13 160);--leit:oklch(.27 .045 262)}
+:root[data-stil=kacheln].dunkel{--frame:oklch(.165 .012 260);--sheet:oklch(.225 .015 260);--sub:oklch(.25 .015 260);--hi:oklch(.27 .017 260);--hover:oklch(.265 .017 260);--line:oklch(.31 .016 260);--line2:oklch(.4 .02 260);--acc:oklch(.78 .11 252);--data:oklch(.71 .17 24);--soft:oklch(.32 .045 258);--on:oklch(.2 .04 260);--plate:oklch(.33 .07 262);--c1:oklch(.68 .14 256);--c2:oklch(.72 .09 235);--leit:oklch(.31 .065 262)}
+:root[data-stil=kacheln] .start>.held{background:var(--leit);color:#fff;--mute:oklch(.84 .025 255);--ink:#fff;--c1:oklch(.7 .13 254);--c2:oklch(.84 .07 230);--c3:oklch(.8 .12 160);--data:oklch(.71 .17 24)}
+:root[data-stil=kacheln] .held .g{font-size:46px}
+:root[data-stil=kacheln] .held .bl button:hover,:root[data-stil=kacheln] .held .bl .on{background:#ffffff1c}
+:root[data-stil=kacheln] .held .bl b{color:#fff}
+:root[data-stil=kacheln] .schild{border-radius:14px}
+
+/* Farbig: Flächen in Farbtönen, runde Formen, sehr große Zahl */
+:root[data-stil=farbig]{--rund:28px;--h:155;--frame:oklch(.965 .018 150);--sheet:oklch(.99 .006 150);--hi:oklch(.99 .006 150);--hover:oklch(.95 .02 150);--ink:oklch(.24 .035 160);--mute:oklch(.45 .03 160);--acc:oklch(.44 .095 158);--data:oklch(.62 .19 32);--soft:oklch(.89 .075 152);--plate:oklch(.38 .08 160);--c1:oklch(.55 .11 158);--c2:oklch(.77 .13 88);--c3:oklch(.66 .12 230);--t1:oklch(.87 .1 150);--t2:oklch(.92 .07 90);--t3:oklch(.92 .045 230);--t4:oklch(.93 .045 35)}
+:root[data-stil=farbig].dunkel{--frame:oklch(.18 .016 160);--sheet:oklch(.23 .02 160);--hi:oklch(.28 .025 160);--hover:oklch(.28 .025 160);--sub:oklch(.25 .02 160);--line:oklch(.33 .025 160);--line2:oklch(.42 .03 160);--ink:oklch(.95 .015 150);--mute:oklch(.78 .03 155);--acc:oklch(.84 .12 152);--data:oklch(.72 .16 34);--soft:oklch(.36 .06 156);--on:oklch(.22 .05 160);--plate:oklch(.38 .075 160);--c1:oklch(.76 .13 155);--c2:oklch(.82 .12 90);--c3:oklch(.74 .1 230);--t1:oklch(.36 .075 157);--t2:oklch(.33 .045 90);--t3:oklch(.32 .045 232);--t4:oklch(.32 .045 35)}
+:root[data-stil=farbig] :is(h1,h2,.held .g){font-weight:700}
+:root[data-stil=farbig] h1{font-size:32px}
+:root[data-stil=farbig] .start>.held{background:var(--t1);--mute:var(--ink)}
+:root[data-stil=farbig] .held .g{font-size:68px;letter-spacing:-.04em}
+:root[data-stil=farbig] .held .band{height:52px;gap:4px}:root[data-stil=farbig] .held .band button{border-radius:12px}:root[data-stil=farbig] .held .band button:first-child{border-radius:26px 12px 12px 26px}:root[data-stil=farbig] .held .band button:last-child{border-radius:12px 26px 26px 12px}:root[data-stil=farbig] .held .band button:only-child{border-radius:26px}
+:root[data-stil=farbig] .held .bl b{color:var(--ink)}
+:root[data-stil=farbig] .start>.dtka{background:var(--t2);--mute:oklch(from var(--ink) l c h/.8)}
+:root[data-stil=farbig] .start>.fe>.f-geraete{background:var(--t3)}:root[data-stil=farbig] .start>.fe>.f-blockiert{background:var(--t4)}
+:root[data-stil=farbig] :is(.f-geraete,.f-blockiert,.dtka) .bar{background:oklch(from var(--ink) l c h/.12)}
+:root[data-stil=farbig] :is(.f-geraete,.f-blockiert) .rz .r{color:var(--ink)}
+:root[data-stil=farbig] :is(.btn,.seg button,.suche,.ni,.schild button,.ch button,.feld){border-radius:20px}
+:root[data-stil=farbig] .btn{min-height:40px;padding:0 20px}:root[data-stil=farbig] .seg button.on{background:var(--acc);color:var(--on)}
+:root[data-stil=farbig] .ni{height:38px}:root[data-stil=farbig] .ni.on{background:var(--soft)}
+:root[data-stil=farbig] .schild{border-radius:26px;padding:16px}:root[data-stil=farbig] .sy{border-radius:50%}
+:root[data-stil=farbig] .bar,:root[data-stil=farbig] .bar i{border-radius:5px}:root[data-stil=farbig] .rz .bar{height:7px}
+
+/* Kompakt: ohne Farbe im Grund, Zellen stoßen aneinander */
+:root[data-stil=kompakt]{--rund:6px;--luft:8px;--h:260;--frame:oklch(.965 0 0);--sheet:#fff;--sub:#fff;--hover:oklch(.965 0 0);--line:oklch(.92 0 0);--line2:oklch(.86 0 0);--ink:oklch(.2 0 0);--mute:oklch(.48 0 0);--acc:oklch(.5 .19 262);--data:oklch(.6 .2 27);--soft:oklch(.95 .02 262);--plate:oklch(.24 0 0);--c1:oklch(.62 .15 258);--c2:oklch(.8 .01 260);--c3:oklch(.72 .13 160)}
+:root[data-stil=kompakt].dunkel{--frame:oklch(.15 0 0);--hi:oklch(.235 0 0);--sheet:oklch(.185 0 0);--sub:oklch(.185 0 0);--hover:oklch(.225 0 0);--line:oklch(.27 0 0);--line2:oklch(.36 0 0);--ink:oklch(.95 0 0);--mute:oklch(.71 0 0);--acc:oklch(.76 .12 258);--data:oklch(.69 .18 27);--soft:oklch(.28 .035 262);--on:oklch(.18 .03 262);--plate:oklch(.25 0 0);--c1:oklch(.68 .14 258);--c2:oklch(.47 .01 260);--c3:oklch(.74 .12 160)}
+:root[data-stil=kompakt] body{font-size:13px}
+:root[data-stil=kompakt] h1{font-size:19px}:root[data-stil=kompakt] :is(h2,.fh h2){font-size:14px}
+:root[data-stil=kompakt] .titel{padding:12px 4px 10px}
+:root[data-stil=kompakt] .start>:not(.fe,.nurklein),:root[data-stil=kompakt] .start>.fe>section{box-shadow:inset 0 0 0 1px var(--line);padding:13px 15px}
+:root[data-stil=kompakt] .start>.held{padding:14px 0 2px}:root[data-stil=kompakt] .held .kz{padding:0 15px 12px;grid-template-columns:auto 1fr;align-items:end}:root[data-stil=kompakt] .held .kz dl{justify-content:flex-end;gap:4px 18px}:root[data-stil=kompakt] .held .kz dd{font-size:14px}
+:root[data-stil=kompakt] .held .g{font-size:26px}:root[data-stil=kompakt] .held .band{margin:0 15px;height:18px;gap:2px}:root[data-stil=kompakt] .held .bl{padding:8px 15px 10px}:root[data-stil=kompakt] .held .bl b{font-size:15px;color:var(--ink)}
+:root[data-stil=kompakt] .fl{height:140px}:root[data-stil=kompakt] .start>.fe>section{grid-column:span 2}
+:root[data-stil=kompakt] .rz{padding:4px 8px}:root[data-stil=kompakt] .dtz{padding:5px 0}:root[data-stil=kompakt] .rz .bar{height:3px}
+:root[data-stil=kompakt] .kgr{grid-template-columns:repeat(3,1fr);gap:0 28px}:root[data-stil=kompakt] .kgr .sy{width:26px;height:26px;border-radius:6px}
+:root[data-stil=kompakt] #haupt :is(.ein,.tab,.sk,.wahl,.gkarte),:root[data-stil=kompakt] #seite{box-shadow:inset 0 0 0 1px var(--line)}:root[data-stil=kompakt] #haupt .ein{padding:14px 16px!important}
+:root[data-stil=kompakt] .ni{height:29px}:root[data-stil=kompakt] .schild{border-radius:6px;padding:10px 11px}
+@media(max-width:1080px){:root[data-stil=kompakt] #seite.auf{box-shadow:var(--shadow)}}
+@media(max-width:760px){:root[data-stil=kompakt] .start>.fe>section{grid-column:1/-1}:root[data-stil=kompakt] .kgr{grid-template-columns:1fr}:root[data-stil=kompakt] .ni{height:54px}:root[data-stil=farbig] .ni{height:54px}:root[data-stil=farbig] .held .g{font-size:52px}:root[data-stil=kompakt] .held .kz{grid-template-columns:1fr}:root[data-stil=kompakt] .held .kz dl{justify-content:flex-start}}
+/* Darstellung der Anteile. Die acht Farben sind auf Unterscheidbarkeit geprüft. */
+:root{--k1:#257de0;--k2:#f47230;--k3:#00b894;--k4:#f2a600;--k5:#ee7fac;--k6:#008a17;--k7:#6a4ce2;--k8:#ec4647}
+:root.dunkel{--k1:#338ced;--k2:#e76624;--k3:#00a888;--k4:#d28e05;--k5:#e24d8b;--k6:#0aac23;--k7:#9887ef;--k8:#eb6263}
+.krs{position:relative;flex:none;width:var(--kg,132px);aspect-ratio:1}.krs svg{width:100%;height:100%;transform:rotate(-90deg)}.krs circle{fill:none;stroke-width:6.500;transition:stroke-width .15s,opacity .15s}.krs circle:hover{stroke-width:8}.krs .matt{opacity:.25}
+.krm{position:absolute;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none}.krm b{font-size:20px;line-height:1.2}
+.mkr{display:flex;gap:20px;align-items:center}.mkr>div:last-child{flex:1;min-width:0}.fe section:not(.f-womit) .mkr{display:block}.fe section:not(.f-womit) .krs{--kg:124px;margin:2px auto 12px}
+.strf{display:flex;gap:2px;height:16px;margin:4px 0 10px}.strf i{background:var(--f);min-width:3px}.strf i:first-child{border-radius:4px 0 0 4px}.strf i:last-child{border-radius:0 4px 4px 0}.strf i:only-child{border-radius:4px}
+.rz .nm>.q{flex:none;background:var(--f)}.kgr.ohne .bar{display:none}
+.hkr{display:flex;align-items:center;gap:8px 28px;padding:4px 22px 16px;--kg:148px}.hkr .bl{flex:1;grid-template-columns:1fr 1fr;padding:0!important}
+.hbal{display:grid;gap:4px;padding:2px 14px 16px}.hbal button{display:grid;grid-template-columns:minmax(0,1fr) auto 6ch;gap:4px 12px;align-items:baseline;padding:5px 8px;border-radius:7px}.hbal .m{text-align:right}.hbal .bar{grid-column:1/-1;height:8px;background:oklch(from var(--ink) l c h/.12)}.hbal button:hover,.hbal .on{background:oklch(from var(--ink) l c h/.07)}
+.anpk{display:inline-flex;align-items:center;gap:7px}.anpk svg{width:16px;height:16px}
+.ftaf{margin:0 28px 16px;padding:18px 20px;border-radius:var(--rund,14px);background:var(--karte,var(--sub));box-shadow:inset 0 0 0 1px var(--line)}:root:not([data-stil=klar]) .ftaf{margin:0 0 var(--luft)}
+.ftk{display:flex;align-items:center;justify-content:space-between;gap:12px}.ftr{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:12px;align-items:center;min-height:44px;max-width:640px}.ftr+.ftr{border-top:1px solid var(--line)}
+.fwahl{display:flex;gap:2px;padding:2px;border-radius:8px;background:var(--hover)}.fwahl button{display:flex;align-items:center;gap:6px;min-height:30px;padding:0 10px;border-radius:6px;color:var(--mute)}.fwahl svg{width:16px;height:16px}.fwahl [aria-pressed=true]{background:var(--soft);color:var(--ink);font-weight:600}.fwahl [aria-pressed=true] svg{color:var(--acc)}
+
+/* Zwei Server: Rolle und Sperre */
+.srvk{display:flex;align-items:center;gap:9px;height:38px;padding:0 12px 0 10px;margin-right:6px;border-radius:9px;background:var(--hi);line-height:1.2}.srvk[hidden]{display:none}.srvk b,.srvk small{display:block;white-space:nowrap}.srvk small{font-size:11.5px;color:var(--mute)}.srvk em{font-style:normal}.srvk svg{color:var(--mute)}.srvk.haupt svg{color:var(--acc)}.srvk.neben small{color:var(--warnink)}.srvk.neben svg{color:var(--warnp)}
+.nban{display:flex;align-items:center;gap:12px 14px;margin:14px 28px 0;padding:11px 14px;border-radius:9px;background:var(--warnsoft);color:var(--warnink)}.nban[hidden]{display:none}.nban p{flex:1}.nban .btn{flex:none}:root:not([data-stil=klar]) .nban{margin:14px 0 0}
+.gsp{opacity:.4;cursor:not-allowed!important;filter:grayscale(1)}#seite .gsp{opacity:.55}
+.hro{flex:none;padding:3px 10px;border-radius:6px;font-size:12.5px;font-weight:600;white-space:nowrap}.hro.haupt{background:var(--acc);color:var(--on)}.hro.neben{color:var(--mute);box-shadow:inset 0 0 0 1px var(--line2)}.hhalt.an{color:var(--ink);font-weight:600}
+@media(max-width:1080px){.srvk b{max-width:14ch;overflow:hidden;text-overflow:ellipsis}}
+@media(max-width:760px){.srvk{padding:0 8px;margin:0;height:40px}.srvk b{display:none}.srvk svg,.srvk em{display:none}.nban{flex-wrap:wrap;margin:12px 16px 0}.nban svg{display:none}.nban p{flex:1 1 100%}.anpk span{display:none}.hkr{--kg:112px;gap:14px;padding:4px 14px 14px}.hkr .bl{gap:4px}.hkr .bl b{font-size:16px}.mkr{align-items:flex-start;flex-wrap:wrap}.mkr>div:last-child{flex:1 1 220px}.ftaf{margin:0 16px 14px;padding:14px}.ftr{grid-template-columns:38px minmax(0,1fr)}.ftr .fwahl{grid-column:1/-1;margin-bottom:8px}.fwahl button{flex:1;justify-content:center;min-height:40px}}
+:root[data-stil=kompakt] .start>.held{display:flex;flex-direction:column}:root[data-stil=kompakt] .held .band{flex:1;height:auto;min-height:18px;max-height:72px}:root[data-stil=kompakt] .hkr{padding:2px 15px 12px;--kg:128px;flex:1}:root[data-stil=kompakt] .hbal{padding:0 7px 10px;flex:1;align-content:space-evenly}
+@media(max-width:760px){:root[data-stil=kompakt] .held .band{flex:none;height:28px}}

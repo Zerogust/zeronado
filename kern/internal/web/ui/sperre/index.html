@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light dark">
+<title>Meine Zeit und Freigaben</title>
+<link rel="stylesheet" href="/sperre/sperre.css">
+</head>
+<body>
+<main>
+<div class="marke"><svg viewBox="0 0 100 92" aria-hidden="true"><path d="M9.5 13.5H90.5M21.5 33.5H78.5M49 78.5H51" stroke="currentColor" stroke-width="13"/><path d="M35.5 56H64.5" stroke="#ff4d36" stroke-width="18"/></svg><span>Zeronado</span></div>
+<header id="kopf"><h1>Einen Moment</h1><p class="m">Die Angaben zu diesem Gerät werden geladen.</p></header>
+<p id="stoerung" class="hinweis" role="alert" hidden></p>
+<section id="gesperrt" hidden></section>
+<section id="unbekannt" hidden></section>
+<section id="zeiten" hidden></section>
+<section id="mehr" hidden>
+<h2>Mehr Zeit anfragen</h2>
+<div id="konten" class="wahl" role="group" aria-label="Wofür"></div>
+<div id="minuten" class="wahl" role="group" aria-label="Wie viel mehr"><button data-min="15" aria-pressed="false">15 Min.</button><button data-min="30" aria-pressed="true">30 Min.</button><button data-min="60" aria-pressed="false">1 Std.</button></div>
+<label for="text">Wofür brauchst du sie? Das ist freiwillig.</label>
+<textarea id="text" rows="2" maxlength="200" placeholder="Der Film ist gleich zu Ende"></textarea>
+<button id="senden" class="haupt">Anfragen</button>
+</section>
+<section id="offen" hidden></section>
+<section id="zuletzt" hidden></section>
+<details id="suche" hidden><summary>Für die Fehlersuche</summary><p class="m">Zeig diese Angaben dem, der sich zu Hause um das Netz kümmert.</p><pre id="angaben" tabindex="0"></pre><button id="kopieren">Kopieren</button></details>
+</main>
+<div id="meldung" role="status"></div>
+<script src="/sprache.js" data-ort="/sperre/"></script>
+<script src="/sperre/sperre.js"></script>
+</body>
+</html>

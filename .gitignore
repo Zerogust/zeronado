@@ -1,0 +1,10 @@
+/werkzeug/
+/abzug/
+/kern/bau/
+/kern/daten/
+*.exe
+*.log
+.env
+*.pem
+*.key
+*.db

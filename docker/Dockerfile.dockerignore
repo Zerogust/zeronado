@@ -1,0 +1,12 @@
+# Gilt für den Bauordner kern/. BuildKit nimmt diese Datei, weil sie neben dem
+# Dockerfile liegt und dessen Namen trägt. So bleibt kern/ unberührt.
+bau/
+daten/
+**/*.exe
+**/*_test.go
+**/testdata/
+**/*.log
+**/.git*
+**/*.pem
+**/*.key
+go.ps1

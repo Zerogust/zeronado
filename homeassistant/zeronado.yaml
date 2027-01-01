@@ -1,0 +1,246 @@
+# Zeronado in Home Assistant, gedacht als Paket unter config/packages/.
+# Vorher anpassen:
+#   http://192.168.1.5:8080   Adresse von Zeronado
+#   GERAET                    Kennung eines Geräts
+#   KONTO                     Kennung eines Zeitkontos
+#   kinder                    Kennung einer Gruppe
+#   tts.STIMME, media_player.KINDERZIMMER, notify.FERNSEHER
+#                             eigene Entitäten für die Vorwarnung
+# Wie man die Kennungen findet, steht in LIESMICH.md.
+
+rest:
+  # Eine Abfrage je Minute versorgt alle Sensoren.
+  - resource: "http://192.168.1.5:8080/api/stand"
+    headers:
+      Authorization: !secret zeronado_lesen
+    scan_interval: 60
+    timeout: 15
+    sensor:
+      - name: "Zeronado Blockiert heute"
+        unique_id: zeronado_blockiert_heute
+        value_template: "{{ value_json.blockiert_heute }}"
+        unit_of_measurement: "Anfragen"
+        state_class: total_increasing
+        icon: mdi:shield-check
+      - name: "Zeronado Anfragen heute"
+        unique_id: zeronado_anfragen_heute
+        value_template: "{{ value_json.anfragen_heute }}"
+        unit_of_measurement: "Anfragen"
+        state_class: total_increasing
+        icon: mdi:dns
+      - name: "Zeronado Anteil blockiert"
+        unique_id: zeronado_anteil
+        value_template: >-
+          {{ (100 * value_json.blockiert_heute / value_json.anfragen_heute) | round(1)
+             if value_json.anfragen_heute > 0 else 0 }}
+        unit_of_measurement: "%"
+        icon: mdi:percent
+      - name: "Zeronado Offene Bitten"
+        unique_id: zeronado_bitten
+        value_template: "{{ value_json.anfragen | count }}"
+        icon: mdi:hand-back-right
+      # Restzeit eines Geräts auf einem Zeitkonto. Bei einem gemeinsamen Konto
+      # steht statt GERAET ein *. -1 heißt: heute keine Grenze.
+      - name: "Zeronado Restzeit Mia"
+        unique_id: zeronado_rest_mia
+        value_template: >-
+          {{ value_json.kinder.zeiten | selectattr('id', 'eq', 'KONTO')
+             | map(attribute='stand') | sum(start=[])
+             | selectattr('geraet', 'eq', 'GERAET')
+             | map(attribute='rest') | first | default(0) }}
+        unit_of_measurement: "min"
+        icon: mdi:timer-sand
+    binary_sensor:
+      - name: "Zeronado Auflösung gestört"
+        unique_id: zeronado_gestoert
+        value_template: "{{ value_json.gestoert }}"
+        device_class: problem
+      - name: "Zeronado Schutz pausiert"
+        unique_id: zeronado_pausiert
+        value_template: "{{ as_timestamp(value_json.pause_bis, 0) > as_timestamp(now()) }}"
+      - name: "Zeronado Mia gesperrt"
+        unique_id: zeronado_mia_gesperrt
+        value_template: >-
+          {{ value_json.geraete | selectattr('id', 'eq', 'GERAET')
+             | selectattr('gesperrt') | list | count > 0 }}
+      - name: "Zeronado Internet-Pause Kinder"
+        unique_id: zeronado_ruhe_kinder
+        value_template: >-
+          {{ value_json.kinder.ruhe | selectattr('ziel', 'eq', 'g:kinder')
+             | list | count > 0 }}
+
+rest_command:
+  # minuten: 0 schaltet den Schutz wieder ein, höchstens 10080 (7 Tage)
+  zeronado_schutz_pause:
+    url: "http://192.168.1.5:8080/api/pause"
+    method: POST
+    headers:
+      Authorization: !secret zeronado_schalten
+    content_type: "application/json"
+    payload: "{{ {'minuten': minuten | int} | to_json }}"
+
+  # gesperrt: true oder false
+  zeronado_geraet_sperren:
+    url: "http://192.168.1.5:8080/api/geraete/{{ geraet }}/schutz"
+    method: POST
+    headers:
+      Authorization: !secret zeronado_schalten
+    content_type: "application/json"
+    payload: "{{ {'gesperrt': gesperrt | bool} | to_json }}"
+
+  # ziel: alle, g:<Gruppe> oder d:<Gerät>. minuten: 0 beendet, höchstens 600
+  zeronado_internet_pause:
+    url: "http://192.168.1.5:8080/api/ruhe"
+    method: POST
+    headers:
+      Authorization: !secret zeronado_schalten
+    content_type: "application/json"
+    payload: "{{ {'ziel': ziel, 'minuten': minuten | int} | to_json }}"
+
+  # minuten: eine negative Zahl nimmt Zeit weg, 1440 hebt die Grenze heute auf
+  zeronado_zeit_geben:
+    url: "http://192.168.1.5:8080/api/zeiten/{{ konto }}/bonus"
+    method: POST
+    headers:
+      Authorization: !secret zeronado_schalten
+    content_type: "application/json"
+    payload: "{{ {'geraet': geraet, 'minuten': minuten | int} | to_json }}"
+
+template:
+  - switch:
+      # Aus pausiert den Schutz für 30 Minuten, danach geht er von allein an.
+      - name: "Zeronado Schutz"
+        unique_id: zeronado_schutz
+        icon: mdi:shield
+        state: "{{ is_state('binary_sensor.zeronado_schutz_pausiert', 'off') }}"
+        availability: "{{ has_value('binary_sensor.zeronado_schutz_pausiert') }}"
+        turn_on:
+          - action: rest_command.zeronado_schutz_pause
+            data:
+              minuten: 0
+          - action: homeassistant.update_entity
+            data:
+              entity_id:
+                - binary_sensor.zeronado_schutz_pausiert
+        turn_off:
+          - action: rest_command.zeronado_schutz_pause
+            data:
+              minuten: 30
+          - action: homeassistant.update_entity
+            data:
+              entity_id:
+                - binary_sensor.zeronado_schutz_pausiert
+
+      # Aus sperrt dem Gerät das Internet, bis wieder eingeschaltet wird.
+      - name: "Internet Mia"
+        unique_id: zeronado_internet_mia
+        icon: mdi:web
+        state: "{{ is_state('binary_sensor.zeronado_mia_gesperrt', 'off') }}"
+        availability: "{{ has_value('binary_sensor.zeronado_mia_gesperrt') }}"
+        turn_on:
+          - action: rest_command.zeronado_geraet_sperren
+            data:
+              geraet: "GERAET"
+              gesperrt: false
+          - action: homeassistant.update_entity
+            data:
+              entity_id:
+                - binary_sensor.zeronado_mia_gesperrt
+        turn_off:
+          - action: rest_command.zeronado_geraet_sperren
+            data:
+              geraet: "GERAET"
+              gesperrt: true
+          - action: homeassistant.update_entity
+            data:
+              entity_id:
+                - binary_sensor.zeronado_mia_gesperrt
+
+      # An schaltet der Gruppe das Internet für 60 Minuten ab.
+      - name: "Internet-Pause Kinder"
+        unique_id: zeronado_internet_pause_kinder
+        icon: mdi:silverware-fork-knife
+        state: "{{ is_state('binary_sensor.zeronado_internet_pause_kinder', 'on') }}"
+        availability: "{{ has_value('binary_sensor.zeronado_internet_pause_kinder') }}"
+        turn_on:
+          - action: rest_command.zeronado_internet_pause
+            data:
+              ziel: "g:kinder"
+              minuten: 60
+          - action: homeassistant.update_entity
+            data:
+              entity_id:
+                - binary_sensor.zeronado_internet_pause_kinder
+        turn_off:
+          - action: rest_command.zeronado_internet_pause
+            data:
+              ziel: "g:kinder"
+              minuten: 0
+          - action: homeassistant.update_entity
+            data:
+              entity_id:
+                - binary_sensor.zeronado_internet_pause_kinder
+
+  - button:
+      - name: "Mia 15 Minuten geben"
+        unique_id: zeronado_mia_15
+        icon: mdi:timer-plus
+        press:
+          - action: rest_command.zeronado_zeit_geben
+            data:
+              konto: "KONTO"
+              geraet: "GERAET"
+              minuten: 15
+          - action: homeassistant.update_entity
+            data:
+              entity_id:
+                - sensor.zeronado_restzeit_mia
+
+# Meldungen von Zeronado über den Versandweg Webhook, siehe LIESMICH.md.
+automation:
+  - id: zeronado_meldung
+    alias: "Zeronado: Meldung anzeigen"
+    mode: queued
+    triggers:
+      - trigger: webhook
+        webhook_id: !secret zeronado_webhook
+        allowed_methods:
+          - POST
+        local_only: true
+    actions:
+      - action: persistent_notification.create
+        data:
+          title: "{{ trigger.json.titel }}"
+          message: "{{ trigger.json.text }}"
+
+  # Vorwarnung fürs Kind, bevor ein Zeitkonto sperrt: Durchsage und Nachricht
+  # auf dem Fernseher. Hat einen eigenen Webhook, getrennt von den Meldungen
+  # oben. Was davon nicht passt, löschen.
+  - id: zeronado_vorwarnung
+    alias: "Zeronado: Vorwarnung fürs Kind"
+    mode: queued
+    triggers:
+      - trigger: webhook
+        webhook_id: !secret zeronado_kind_webhook
+        allowed_methods:
+          - POST
+        local_only: true
+    actions:
+      - action: tts.speak
+        target:
+          entity_id: tts.STIMME
+        data:
+          media_player_entity_id: media_player.KINDERZIMMER
+          message: "{{ trigger.json.name }}: {{ trigger.json.titel }}. {{ trigger.json.text }}"
+        # Ist der Lautsprecher aus, soll die Nachricht trotzdem kommen.
+        continue_on_error: true
+      # Für Android TV und Fire TV mit der Integration „Notifications for
+      # Android TV / Fire TV“. Bei LG (webOS) heißt die Aktion wie der
+      # Fernseher, etwa notify.wohnzimmer_tv, und braucht kein target.
+      - action: notify.send_message
+        target:
+          entity_id: notify.FERNSEHER
+        data:
+          title: "{{ trigger.json.titel }}"
+          message: "{{ trigger.json.text }}"
+        continue_on_error: true

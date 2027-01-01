@@ -1,0 +1,176 @@
+outboundips = [
+]
+outboundip6s = [
+]
+rootservers = [
+    "198.41.0.4:53",      # a.root-servers.net
+    "170.247.170.2:53",   # b.root-servers.net
+    "192.33.4.12:53",     # c.root-servers.net
+    "199.7.91.13:53",     # d.root-servers.net
+    "192.203.230.10:53",  # e.root-servers.net
+    "192.5.5.241:53",     # f.root-servers.net
+    "192.112.36.4:53",    # g.root-servers.net
+    "198.97.190.53:53",   # h.root-servers.net
+    "192.36.148.17:53",   # i.root-servers.net
+    "192.58.128.30:53",   # j.root-servers.net
+    "193.0.14.129:53",    # k.root-servers.net
+    "199.7.83.42:53",     # l.root-servers.net
+    "202.12.27.33:53"     # m.root-servers.net
+]
+root6servers = [
+    "[2001:503:ba3e::2:30]:53",  # a.root-servers.net
+    "[2801:1b8:10::b]:53",       # b.root-servers.net
+    "[2001:500:2::c]:53",        # c.root-servers.net
+    "[2001:500:2d::d]:53",       # d.root-servers.net
+    "[2001:500:a8::e]:53",       # e.root-servers.net
+    "[2001:500:2f::f]:53",       # f.root-servers.net
+    "[2001:500:12::d0d]:53",     # g.root-servers.net
+    "[2001:500:1::53]:53",       # h.root-servers.net
+    "[2001:7fe::53]:53",         # i.root-servers.net
+    "[2001:503:c27::2:30]:53",   # j.root-servers.net
+    "[2001:7fd::1]:53",          # k.root-servers.net
+    "[2001:500:9f::42]:53",      # l.root-servers.net
+    "[2001:dc3::35]:53"          # m.root-servers.net
+]
+dnssec = "on"
+rfc8198 = true
+rfc9520 = true
+serve_stale = false
+serve_stale_max_ttl = "24h"
+serve_stale_mode = "failure"
+rootkeys = [
+	"""\
+	. 172800 IN DNSKEY 257 3 8 ( \
+	AwEAAaz/tAm8yTn4Mfeh5eyI96WSVexTBAvkMgJzkKTO \
+	iW1vkIbzxeF3+/4RgWOq7HrxRixHlFlExOLAJr5emLvN \
+	7SWXgnLh4+B5xQlNVz8Og8kvArMtNROxVQuCaSnIDdD5 \
+	LKyWbRd2n9WGe2R8PzgCmr3EgVLrjyBxWezF0jLHwVN8 \
+	efS3rCj/EWgvIWgb9tarpVUDK/b58Da+sqqls3eNbuv7 \
+	pr+eoZG+SrDK6nWeL3c6H5Apxz7LjVc1uTIdsIXxuOLY \
+	A4/ilBmSVIzuDWfdRUfhHdY6+cn8HFRm+2hM8AnXGXws \
+	9555KrUB5qihylGa8subX2Nn6UwNR1AkUTV74bU= \
+	) ; KSK; alg = RSASHA256 ; key id = 20326 \
+	""",
+	"""\
+	. 172800 IN DNSKEY 257 3 8 ( \
+	AwEAAa96jeuknZlaeSrvyAJj6ZHv28hhOKkx3rLGXVaC \
+	6rXTsDc449/cidltpkyGwCJNnOAlFNKF2jBosZBU5eeH \
+	spaQWOmOElZsjICMQMC3aeHbGiShvZsx4wMYSjH8e7Vr \
+	hbu6irwCzVBApESjbUdpWWmEnhathWu1jo+siFUiRAAx \
+	m9qyJNg/wOZqqzL/dL/q8PkcRU5oUKEpUge71M3ej2/7 \
+	CPqpdVwuMoTvoB+ZOT4YeGyxMvHmbrxlFzGOHOijtzN+ \
+	u1TQNatX2XBuzZNQ1K+s2CXkPIZo7s6JgZyvaBevYtxP \
+	vYLw4z9mR7K2vaF18UYH9Z9GNUUeayffKC73PYc= \
+	) ; KSK; alg = RSASHA256 ; key id = 38696 \
+	"""
+]
+fallbackservers = [
+]
+forwarderservers = [
+]
+loglevel = "info"
+blocklists = [
+]
+blocklistdir = ""
+blocklist_compact = false
+blocklist_compact_dir = ""
+blocklist_refresh_interval = "0s"
+nullroute = "0.0.0.0"
+nullroutev6 = "::0"
+block_aaaa = false
+accesslist = [
+    "0.0.0.0/0",    # Allow all IPv4
+    "::0/0"         # Allow all IPv6
+]
+hostsfile = ""
+hostsfilechecknames = false
+hostsfilezones = []
+timeout = "2s"
+querytimeout = "10s"
+expire = 600
+cachesize = 256000
+cache_persist = false
+prefetch = 10
+maxdepth = 30
+ratelimit = 0
+clientratelimit = 0
+domainmetrics = false
+domainmetricslimit = 1000
+blocklist = [
+]
+whitelist = [
+]
+nsid = ""
+chaos = true
+qname_max_minimize_count = 10
+qname_minimize_one_label = 4
+hyperlocal_root = false
+emptyzones = [
+]
+tcpkeepalive = false
+roottcptimeout = "5s"
+tldtcptimeout = "10s"
+tcpmaxconnections = 100
+reflexenabled = false
+reflexblockmode = true
+reflexlearningmode = false
+[kubernetes]
+enabled = false
+cluster_domain = "cluster.local"
+[kubernetes.ttl]
+service = 30
+pod = 30
+srv = 30
+ptr = 30
+[ddr]
+enabled = false
+name = ""
+doh_port = 0
+doh_alpn = []
+ipv4hint = []
+ipv6hint = []
+[dns64]
+enabled = false
+prefixes = ["64:ff9b::/96"]
+client_networks = []
+exclude_zones = []
+exclude_aaaa_networks = ["::ffff:0:0/96"]
+exclude_a_networks = [
+    "0.0.0.0/8",
+    "10.0.0.0/8",
+    "100.64.0.0/10",
+    "127.0.0.0/8",
+    "169.254.0.0/16",
+    "172.16.0.0/12",
+    "192.0.0.0/24",
+    "192.0.2.0/24",
+    "192.88.99.0/24",
+    "192.168.0.0/16",
+    "198.18.0.0/15",
+    "198.51.100.0/24",
+    "203.0.113.0/24",
+    "224.0.0.0/4",
+    "240.0.0.0/4",
+    "255.255.255.255/32",
+]
+[ecs]
+enabled = false
+forward_v4 = 24
+forward_v6 = 56
+client_networks = []
+cache_limit_ttl = "5m"
+min_scope_v4 = 24
+min_scope_v6 = 56
+[recursion_firewall]
+mode = "shadow"
+max_outbound_queries = 128
+max_internal_queries = 32
+max_dnskey_candidates = 4
+max_rrset_signature_checks = 8
+max_signature_checks = 32
+max_ds_digests = 32
+max_nsec3_hashes = 32
+max_concurrent_crypto = 32
+failure_cache_size = 4096
+failure_cache_min_ttl = "5s"
+failure_cache_max_ttl = "5m"
