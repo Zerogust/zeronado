@@ -1,0 +1,36 @@
+name: Bug / Fehler
+description: Something doesn't work. / Etwas funktioniert nicht.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        English and German are both fine. Please remove private domains, addresses and keys first.
+        Deutsch und Englisch sind beide willkommen. Entferne bitte vorher private Domains, Adressen und Schlüssel.
+  - type: dropdown
+    id: setup
+    attributes:
+      label: How do you run Zeronado? / Wie läuft Zeronado bei dir?
+      options: [Proxmox VE, Docker, Other / Anders]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Shown on the Server page. / Steht auf der Seite „Server“.
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect? / Was ist passiert, und was hast du erwartet?
+      description: Steps to repeat it help most. / Am meisten hilft, wie man es nachstellt.
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Log / Protokoll
+      description: Optional. Messages from the container / Freiwillig. Meldungen aus dem Container
+    validations:
+      required: false

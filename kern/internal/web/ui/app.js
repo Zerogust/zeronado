@@ -491,7 +491,7 @@ document.addEventListener('click', e => {
   else if (d.fr) tu(() => api('POST', 'frei', { domain: d.qq, minuten: +d.fr }), d.qq + (d.fr == '10' ? ' für 10 Minuten freigegeben' : ' dauerhaft freigegeben'), () => api('DELETE', 'frei/' + d.qq));
   else if (d.weg) { const f = S0.frei.find(x => x.domain == d.weg), m = zeitp(f?.bis) ? Math.max(1, Math.round((zeitp(f.bis) - Date.now()) / 6e4)) : 0; tu(() => api('DELETE', 'frei/' + d.weg), 'Freigabe zurückgenommen', () => api('POST', 'frei', { domain: d.weg, minuten: m })); }
   else if (d.frag) tu(() => api('POST', 'anfragen', { domain: d.frag, geraet: d.geraet }), 'Freigabe angefragt');
-  else if (d.ja) tu(() => api('POST', 'anfragen/' + d.ja, { erlauben: true }), 'Freigegeben. Die Regel findest du unter „Regeln“.');
+  else if (d.ja) tu(() => api('POST', 'anfragen/' + d.ja, { erlauben: true }), S0.anfragen.find(a => a.id == d.ja)?.art == 'zeit' ? 'Mehr Zeit gegeben.' : 'Freigegeben. Die Regel findest du unter „Regeln“.');
   else if (d.nein) tu(() => api('POST', 'anfragen/' + d.nein, { erlauben: false }), 'Anfrage abgelehnt');
   // Regeln
   else if ('nr' in d) neueRegel(d.nr ? { wer: [d.nr] } : {});

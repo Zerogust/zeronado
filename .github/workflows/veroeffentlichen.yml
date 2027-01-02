@@ -28,6 +28,7 @@ jobs:
               -ldflags "-s -w -X main.fassung=${GITHUB_REF_NAME#v}" -o "../fertig/zeronado-linux-$a" .
           done
           cp ../lxc/installieren.sh lizenzen/drittanbieter.txt ../fertig/
+          cp ../lxc/installieren.sh ../fertig/install.sh # dieselbe Datei, fragt nach der Sprache
           cd ../fertig && sha256sum * > SHA256SUMS
       - name: Entwurf anlegen
         env:

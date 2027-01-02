@@ -1,5 +1,7 @@
 # Betrieb mit Docker
 
+[English](README.md)
+
 Gebraucht werden Linux und Docker mit Compose. Aus diesem Ordner:
 
 ```sh
@@ -24,6 +26,8 @@ docker stop zeronado && docker rm zeronado
 docker run -d --name zeronado --network host --restart unless-stopped \
   -v zeronado:/daten ghcr.io/zerogust/zeronado:latest
 ```
+
+Uhrzeiten in Regeln und Zeitkonten richten sich nach `TZ` in `compose.yaml`, ab Werk `Europe/Berlin`.
 
 Ob es eine neue Version gibt, steht in der Oberfläche unter „Server“.
 

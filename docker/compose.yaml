@@ -1,44 +1,45 @@
-# Start aus diesem Ordner: docker compose up -d
-# Aktualisieren:            docker compose pull && docker compose up -d
+# Start from this folder: docker compose up -d
+# Update:                 docker compose pull && docker compose up -d
+# Help: README.md, auf Deutsch: LIESMICH.md
 name: zeronado
 
 services:
   zeronado:
-    image: ghcr.io/zerogust/zeronado:latest # mit DHCP-Server: ghcr.io/zerogust/zeronado:dhcp
-    # Selbst bauen: die Zeile darüber löschen und diese einschalten, dann
+    image: ghcr.io/zerogust/zeronado:latest # with DHCP server: ghcr.io/zerogust/zeronado:dhcp
+    # Build it yourself: delete the line above, enable these and run
     # docker compose up -d --build
     # build:
     #   context: ../kern
     #   dockerfile: ../docker/Dockerfile
-    #   target: standard # mit DHCP-Server: dhcp
+    #   target: standard # with DHCP server: dhcp
 
-    # Empfohlen: das Netz des Rechners. Nur so sieht der Blocker jedes Gerät mit
-    # seiner echten IP- und MAC-Adresse. Hinter der Docker-Bridge fehlt die
-    # MAC-Adresse immer. Bei IPv6, Docker Desktop und Docker ohne root erscheinen
-    # sogar alle Geräte unter einer einzigen Adresse, dann gelten Regeln, Gruppen
-    # und Statistik für alle gemeinsam. Der DHCP-Server geht nur so.
+    # Recommended: the network of the machine. Only then does Zeronado see every
+    # device with its real IP and MAC address. Behind the Docker bridge the MAC
+    # address is always missing. With IPv6, Docker Desktop and rootless Docker all
+    # devices even share a single address, so rules, groups and statistics apply
+    # to all of them together. The DHCP server only works this way.
     network_mode: host
 
-    # Ohne Host-Netz: die Zeile darüber löschen und diese Zeilen einschalten.
-    # Die IP-Adresse des Rechners davor verhindert den Streit mit
-    # systemd-resolved und hält die Ports aus anderen Netzen heraus.
+    # Without the host network: delete the line above and enable these lines.
+    # The IP address of the machine in front avoids a conflict with
+    # systemd-resolved and keeps the ports out of other networks.
     # ports:
     #   - "192.168.1.10:53:53/udp"
     #   - "192.168.1.10:53:53/tcp"
     #   - "192.168.1.10:8080:8080/tcp"
 
     environment:
-      TZ: Europe/Berlin # für Uhrzeiten in Regeln
-      WEB_PORT: "8080" # nur für die Selbstprüfung, falls die Oberfläche umzieht
+      TZ: Europe/Berlin # your time zone, used for times in rules
+      WEB_PORT: "8080" # only for the health check, in case the interface moves
     volumes:
       - daten:/daten
 
-    # Kein root und nur dieses eine Recht, um Port 53 zu öffnen.
+    # No root, and only this one capability to open port 53.
     cap_drop: [ALL]
     cap_add:
       - NET_BIND_SERVICE
-      # - NET_RAW # nur mit DHCP-Server, dort aber nötig
-    # Nicht "no-new-privileges" setzen: Es nähme dem Programm genau dieses Recht.
+      # - NET_RAW # only with the DHCP server, but required there
+    # Don't set "no-new-privileges": it would take exactly this capability away.
     read_only: true
 
     ulimits:

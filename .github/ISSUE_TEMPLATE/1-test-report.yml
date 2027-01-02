@@ -1,0 +1,44 @@
+name: Test report / Testbericht
+description: You tried Zeronado. Tell us how it went. / Du hast Zeronado ausprobiert. Wie lief es?
+title: "Test report: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        English and German are both fine. Please remove private domains, addresses and keys first.
+        Deutsch und Englisch sind beide willkommen. Entferne bitte vorher private Domains, Adressen und Schlüssel.
+  - type: dropdown
+    id: setup
+    attributes:
+      label: How do you run Zeronado? / Wie läuft Zeronado bei dir?
+      options: [Proxmox VE, Docker, Other / Anders]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Shown on the Server page. / Steht auf der Seite „Server“.
+    validations:
+      required: false
+  - type: input
+    id: router
+    attributes:
+      label: Router
+      description: Brand and model / Marke und Modell
+    validations:
+      required: false
+  - type: textarea
+    id: good
+    attributes:
+      label: What worked well? / Was lief gut?
+      description: A few words are enough. / Ein paar Worte reichen.
+    validations:
+      required: false
+  - type: textarea
+    id: bad
+    attributes:
+      label: What broke or confused you? / Was hakt oder war unklar?
+      description: Sites that stopped working, unclear texts, missing features / Seiten, die nicht mehr gingen, unklare Texte, fehlende Funktionen
+    validations:
+      required: true
