@@ -6,9 +6,11 @@ A DNS ad blocker for your home network. It resolves names itself, blocks ads and
 
 [Deutsch](README.de.md)
 
-![Overview](bilder/overview-en.jpg)
+![Short tour: overview, log and parental controls](bilder/demo-en.gif)
 
-> **Early version.** Zeronado has run on a few test servers so far. Keep your old DNS server at hand when you try it.
+<sub>All pictures show an invented family.</sub>
+
+> **Testers wanted.** Zeronado is new and has only run on a few test servers so far. Try it next to your current DNS server, start with a single device and [tell us what breaks or confuses you](https://github.com/Zerogust/zeronado/issues/new/choose). If you like it, a star helps others find it.
 
 ## What it does
 
@@ -18,12 +20,15 @@ A DNS ad blocker for your home network. It resolves names itself, blocks ads and
 - **Parental controls.** Time budgets, bedtimes, homework time, and a page where children can ask for access.
 - **A log you can act on.** Every line says why something was blocked, and you can block or allow it right there.
 - **Help with your router.** Zeronado recognises it and shows each step, for example for FRITZ!Box, Speedport, Omada, UniFi and ASUS. Some routers can also redirect devices that use their own DNS server.
+- **Optional web filter.** A proxy that also removes ads coming from the same address as the page itself. It is off by default, and encrypted pages are only opened on the devices and sites you choose.
 - **Two servers, one address.** The second server takes over if the first one fails.
 - **Accounts with roles** for admins, parents, members and guests.
 - **Home Assistant, REST API and MCP.** The optional AI assistant is off until you add your own key.
 - **English and German** interface.
 
-![Log](bilder/log-en.jpg)
+| Overview | Log | Parental controls |
+|---|---|---|
+| [![Overview](bilder/overview-en.jpg)](bilder/overview-en.jpg) | [![Log](bilder/log-en.jpg)](bilder/log-en.jpg) | [![Parental controls](bilder/kids-en.jpg)](bilder/kids-en.jpg) |
 
 ## Compared with Pi-hole and AdGuard Home
 
@@ -44,6 +49,7 @@ Both are mature projects with large communities. Zeronado is new. It aims to be 
 | Accounts with roles | Yes | – | Accounts, no roles |
 | Two-factor login | Yes | Yes | – |
 | Second server with sync and a shared address | Yes | – | With extra software |
+| Web filter for full addresses, not just names (proxy) | Yes, optional | – | Planned |
 | DHCP server | Yes | Yes | Yes |
 | REST API | Yes | Yes | Yes |
 | MCP for AI assistants | Yes | – | – |
@@ -65,36 +71,30 @@ Under heavy load, yes. In a normal home you won't notice, because all three answ
 
 We measured this ourselves with `dnsperf`: official Docker images, one after the other in the same container (2 cores of a Core i9-13900H, 1 GB of memory), with the same seven lists (1.2 million entries). Rate limits were off, everything else was left at its defaults. The test client ran on the same machine. First lookups were measured separately with 150 names each and Cloudflare as the provider, using Zeronado 0.4.0. All other rows are the median of three runs with Zeronado 0.3.0. Your numbers will differ.
 
-### Which one suits you?
-
-- **Zeronado** if you want parental controls, several accounts, your own resolver and a second server in one program.
-- **Pi-hole** if you want little memory use and a proven system with a large community.
-- **AdGuard Home** if you want a proven all-in-one program and are happy to use a DNS provider.
-
 ## Install
 
 ### Proxmox VE
 
-Run this as root in the shell of your Proxmox server. It creates a new container and leaves existing ones alone. The installer speaks German for now.
+Run this as root in the shell of your Proxmox server. It creates a new container and leaves existing ones alone. The installer first asks for your language.
 
 ```sh
-bash -c "$(curl -fsSL https://github.com/Zerogust/zeronado/releases/latest/download/installieren.sh)"
+bash -c "$(curl -fsSL https://github.com/Zerogust/zeronado/releases/latest/download/install.sh)"
 ```
 
 ### Docker
 
 ```sh
 docker run -d --name zeronado --network host --restart unless-stopped \
-  -v zeronado:/daten ghcr.io/zerogust/zeronado:latest
+  -e TZ=Europe/Berlin -v zeronado:/daten ghcr.io/zerogust/zeronado:latest
 ```
 
-More options, such as the DHCP server, are described in [docker/LIESMICH.md](docker/LIESMICH.md) (German).
+Replace `Europe/Berlin` with your time zone, because time budgets and bedtimes depend on it. Compose, the DHCP server and help when port 53 is in use: [docker/README.md](docker/README.md).
 
 ### Updates
 
 Zeronado checks GitHub once a day and tells you about new versions. It never installs them on its own.
 
-- **Proxmox:** press **Update** on the Server page. Or run the install command again and choose “Aktualisieren”. If a new version doesn't start properly, the old one comes back with its settings.
+- **Proxmox:** press **Update** on the Server page. Or run the install command again and choose “Update”. If a new version doesn't start properly, the old one comes back with its settings.
 - **Docker:** pull the new image and recreate the container. The Server page shows the exact command.
 
 ### Afterwards
@@ -106,7 +106,7 @@ Never make ports 53 and 8080 reachable from the internet.
 
 ## What it can't do
 
-DNS blocking works by name. Ads that come from the same address as the content, as on YouTube, can't be removed this way. Devices that use their own encrypted DNS or a VPN can get around it. Zeronado shows you when it notices that.
+DNS blocking works by name. Ads that come from the same address as the content, as on YouTube, can't be removed this way. The optional web filter helps on some sites, but not with ads inside YouTube videos. Devices that use their own encrypted DNS or a VPN can get around it. Zeronado shows you when it notices that.
 
 ## Build it yourself
 

@@ -6,9 +6,11 @@ Ein DNS-Werbeblocker für dein Heimnetz. Er löst Namen selbst auf, blockiert We
 
 [English](README.md)
 
-![Übersicht](bilder/uebersicht-de.jpg)
+![Kurzer Rundgang: Übersicht, Protokoll und Kinderschutz](bilder/demo-de.gif)
 
-> **Frühe Fassung.** Zeronado läuft bisher nur auf wenigen Testservern. Halte beim Ausprobieren deinen alten DNS-Server bereit.
+<sub>Alle Bilder zeigen eine erfundene Familie.</sub>
+
+> **Tester gesucht.** Zeronado ist neu und lief bisher nur auf wenigen Testservern. Probiere es neben deinem jetzigen DNS-Server aus, fange mit einem einzelnen Gerät an und [sag uns, was hakt oder unklar ist](https://github.com/Zerogust/zeronado/issues/new/choose). Gefällt es dir, hilft ein Stern anderen, es zu finden.
 
 ## Was es kann
 
@@ -18,12 +20,15 @@ Ein DNS-Werbeblocker für dein Heimnetz. Er löst Namen selbst auf, blockiert We
 - **Kinderschutz.** Zeitkonten, Schlafenszeit, Hausaufgabenzeit und eine Seite, auf der Kinder um Freigabe bitten.
 - **Ein Protokoll zum Anfassen.** Jede Zeile nennt den Grund, sperren und freigeben geht direkt dort.
 - **Hilfe beim Router.** Zeronado erkennt ihn und zeigt jeden Schritt, zum Beispiel für FRITZ!Box, Speedport, Omada, UniFi und ASUS. Manche Router können auch Geräte umleiten, die einen eigenen DNS-Server benutzen.
+- **Webfilter auf Wunsch.** Ein Proxy, der auch Werbung entfernt, die von derselben Adresse kommt wie die Seite selbst. Ab Werk ist er aus, und verschlüsselte Seiten öffnet er nur auf den Geräten und Seiten, die du auswählst.
 - **Zwei Server, eine Adresse.** Fällt der erste aus, übernimmt der zweite.
 - **Konten mit Rollen** für Admins, Eltern, Mitglieder und Gäste.
 - **Home Assistant, REST-API und MCP.** Der KI-Assistent ist freiwillig und bleibt aus, bis du einen eigenen Schlüssel einträgst.
 - **Oberfläche auf Deutsch und Englisch.**
 
-![Protokoll](bilder/protokoll-de.jpg)
+| Übersicht | Protokoll | Kinderschutz |
+|---|---|---|
+| [![Übersicht](bilder/uebersicht-de.jpg)](bilder/uebersicht-de.jpg) | [![Protokoll](bilder/protokoll-de.jpg)](bilder/protokoll-de.jpg) | [![Kinderschutz](bilder/kinder-de.jpg)](bilder/kinder-de.jpg) |
 
 ## Vergleich mit Pi-hole und AdGuard Home
 
@@ -44,6 +49,7 @@ Beide sind ausgereift und haben eine große Gemeinschaft. Zeronado ist neu. Es s
 | Konten mit Rollen | Ja | – | Konten ohne Rollen |
 | Anmeldung mit zweitem Faktor | Ja | Ja | – |
 | Zweiter Server mit Abgleich und gemeinsamer Adresse | Ja | – | Mit Zusatzsoftware |
+| Webfilter für ganze Adressen, nicht nur Namen (Proxy) | Ja, auf Wunsch | – | Geplant |
 | DHCP-Server | Ja | Ja | Ja |
 | REST-API | Ja | Ja | Ja |
 | MCP für KI-Assistenten | Ja | – | – |
@@ -65,17 +71,11 @@ Unter hoher Last ja. Zu Hause merkst du davon nichts, denn bekannte und blockier
 
 Selbst gemessen mit `dnsperf`: offizielle Docker-Abbilder, nacheinander im selben Container (2 Kerne eines Core i9-13900H, 1 GB Arbeitsspeicher), mit denselben sieben Listen (1,2 Millionen Einträge). Die Abfragebremsen waren aus, alles andere blieb auf den Vorgaben. Das Messprogramm lief auf demselben Rechner. Die ersten Anfragen sind einzeln gemessen, mit je 150 Namen, Cloudflare als Anbieter und Zeronado 0.4.0. Alle anderen Zeilen stammen aus drei Durchgängen mit Zeronado 0.3.0. Bei dir kommen andere Zahlen heraus.
 
-### Was passt zu dir?
-
-- **Zeronado**, wenn du Kinderschutz, mehrere Konten, eigene Namensauflösung und einen zweiten Server in einem Programm willst.
-- **Pi-hole**, wenn du wenig Arbeitsspeicher und ein bewährtes System mit großer Gemeinschaft willst.
-- **AdGuard Home**, wenn du ein bewährtes Komplettprogramm willst und dir ein DNS-Anbieter recht ist.
-
 ## Installieren
 
 ### Proxmox VE
 
-Als root in der Shell deines Proxmox-Servers. Es entsteht ein neuer Container, bestehende bleiben unberührt.
+Als root in der Shell deines Proxmox-Servers. Es entsteht ein neuer Container, bestehende bleiben unberührt. Das Skript fragt zuerst nach der Sprache.
 
 ```sh
 bash -c "$(curl -fsSL https://github.com/Zerogust/zeronado/releases/latest/download/installieren.sh)"
@@ -106,7 +106,7 @@ Die Ports 53 und 8080 gehören nie ins Internet.
 
 ## Was es nicht kann
 
-Ein DNS-Blocker entscheidet nach Namen. Werbung, die von derselben Adresse kommt wie der Inhalt, etwa bei YouTube, lässt sich so nicht entfernen. Geräte mit eigenem verschlüsseltem DNS oder VPN können ihn umgehen. Fällt Zeronado das auf, zeigt es dir das an.
+Ein DNS-Blocker entscheidet nach Namen. Werbung, die von derselben Adresse kommt wie der Inhalt, etwa bei YouTube, lässt sich so nicht entfernen. Der Webfilter hilft auf manchen Seiten, aber nicht bei Werbung in YouTube-Videos. Geräte mit eigenem verschlüsseltem DNS oder VPN können ihn umgehen. Fällt Zeronado das auf, zeigt es dir das an.
 
 ## Selbst bauen
 
